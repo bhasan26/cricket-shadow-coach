@@ -729,51 +729,45 @@ function CameraFeed() {
   const getGaugeColor = (type, val) => {
     if (val == null) return '#64748b';
     if (type.includes('elbow')) {
-      if (val >= 145 && val <= 175) return '#00f5a0'; // Electric Mint Green
-      if (val >= 130 && val <= 180) return '#ff9f0d'; // Amber
-      return '#ff3366'; // Pink
+      if (val >= 145 && val <= 175) return '#22c55e';
+      if (val >= 130 && val <= 180) return '#f59e0b';
+      return '#ef4444';
     }
     if (type.includes('knee')) {
-      if (val >= 120 && val <= 150) return '#00f5a0';
-      if (val >= 110 && val <= 165) return '#ff9f0d';
-      return '#ff3366';
+      if (val >= 120 && val <= 150) return '#22c55e';
+      if (val >= 110 && val <= 165) return '#f59e0b';
+      return '#ef4444';
     }
     if (type === 'spine') {
-      if (val >= 5 && val <= 22) return '#00f5a0';
-      if (val >= 0 && val <= 32) return '#ff9f0d';
-      return '#ff3366';
+      if (val >= 5 && val <= 22) return '#22c55e';
+      if (val >= 0 && val <= 32) return '#f59e0b';
+      return '#ef4444';
     }
-    return '#00f5a0';
+    return '#22c55e';
   };
 
   const renderGauge = (label, val, maxVal, type, targetRange) => {
     const color = getGaugeColor(type, val);
     const percentage = Math.min(100, Math.max(0, (val / maxVal) * 100));
     return (
-      <div style={{ marginBottom: '14px' }}>
-        <div className="gauge-row-head" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '4px' }}>
-          <span style={{ color: '#94a3b8', fontWeight: 500 }}>{label}</span>
-          <span className="mono-telemetry" style={{ color: color, fontWeight: 700 }}>
-            {val == null ? '—' : `${val}°`} <span style={{ fontSize: '0.7rem', color: '#475569', fontWeight: 400 }}>({targetRange})</span>
+      <div style={{ marginBottom: '12px' }}>
+        <div className="gauge-row-head" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '5px' }}>
+          <span style={{ color: '#cbd5e1', fontWeight: 500 }}>{label}</span>
+          <span style={{ color, fontWeight: 650, fontVariantNumeric: 'tabular-nums' }}>
+            {val == null ? '—' : `${val}°`} <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 400 }}>({targetRange})</span>
           </span>
         </div>
         <div className="gauge-bar">
-          <div className="gauge-fill" style={{ width: `${percentage}%`, backgroundColor: color, boxShadow: `0 0 10px ${color}35` }} />
+          <div className="gauge-fill" style={{ width: `${percentage}%`, backgroundColor: color }} />
         </div>
       </div>
     );
   };
 
   const getHudBannerColor = () => {
-    if (hudStateLabel.includes('GET READY') || hudStateLabel.includes('HOLD')) return 'rgba(255, 159, 13, 0.9)'; 
-    if (hudStateLabel.includes('PLAY')) return 'rgba(0, 245, 160, 0.95)'; 
-    return 'rgba(15, 23, 42, 0.85)';
-  };
-
-  const getHudTextShadow = () => {
-    if (hudStateLabel.includes('GET READY') || hudStateLabel.includes('HOLD')) return 'rgba(255, 159, 13, 0.4)'; 
-    if (hudStateLabel.includes('PLAY')) return 'rgba(0, 245, 160, 0.4)'; 
-    return 'rgba(0, 0, 0, 0.4)';
+    if (hudStateLabel.includes('GET READY') || hudStateLabel.includes('HOLD')) return 'rgba(245, 158, 11, 0.92)';
+    if (hudStateLabel.includes('PLAY')) return 'rgba(34, 197, 94, 0.95)';
+    return 'rgba(11, 14, 20, 0.85)';
   };
 
   return (
@@ -814,13 +808,12 @@ function CameraFeed() {
         <div className={`camera-telemetry-panel ${mobileTab !== 'camera' ? 'mobile-hide' : ''}`}>
           <div className="step-header">
             <span className="step-number">02</span>
-            <h2>Camera & Live Telemetry</h2>
+            <h2>Camera &amp; angles</h2>
           </div>
 
           <div className={`camera-container ${facingMode === 'user' ? 'mirrored' : ''}`} style={{
-            border: isRecording ? '2.5px solid #ff3366' : '2.5px solid #00f5a0',
-            boxShadow: isRecording ? '0 0 25px rgba(255, 51, 102, 0.25)' : '0 0 25px rgba(0, 245, 160, 0.15)',
-            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            border: isRecording ? '2px solid #ef4444' : '1px solid rgba(255, 255, 255, 0.14)',
+            transition: 'border-color 0.2s ease',
           }}>
             <video ref={videoRef} autoPlay muted playsInline />
             <canvas ref={canvasRef} />
@@ -928,23 +921,20 @@ function CameraFeed() {
               </div>
             )}
 
-            {/* F1-Style Auto-Record Header Status */}
+            {/* Auto-record status badge */}
             {cameraReady && autoRecordEnabled && !isRecording && (
               <div style={{
-                position: 'absolute', top: '20px', left: '20px',
+                position: 'absolute', top: '14px', left: '14px',
                 background: getHudBannerColor(),
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                padding: '10px 20px', borderRadius: '30px',
-                fontSize: '0.78rem', fontWeight: 900, color: '#ffffff',
-                boxShadow: `0 8px 24px ${getHudTextShadow()}`,
-                display: 'flex', alignItems: 'center', gap: '8px', zIndex: 3,
-                letterSpacing: '1px',
-                transition: 'background-color 0.25s'
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                padding: '6px 12px', borderRadius: '8px',
+                fontSize: '0.75rem', fontWeight: 650, color: '#f8fafc',
+                display: 'flex', alignItems: 'center', gap: '7px', zIndex: 3,
               }}>
-                <span className="record-dot-pulse" style={{ width: '8.5px', height: '8.5px', borderRadius: '50%', background: hudStateLabel.includes('PLAY') ? '#00f5a0' : '#ff9f0d' }} />
-                <span className="mono-telemetry">HUD // {hudStateLabel}</span>
+                <span className="record-dot-pulse" style={{ width: '7px', height: '7px', borderRadius: '50%', background: hudStateLabel.includes('PLAY') ? '#052e16' : '#f59e0b' }} />
+                <span>{hudStateLabel}</span>
               </div>
             )}
 
@@ -965,31 +955,29 @@ function CameraFeed() {
               </div>
             )}
 
-            {/* Active Stance Level Tag */}
+            {/* Active drill tag */}
             {cameraReady && (
               <div style={{
-                position: 'absolute', top: '20px', right: '20px',
-                background: 'rgba(15, 23, 42, 0.85)', 
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                padding: '10px 20px', borderRadius: '30px',
-                fontSize: '0.8rem', color: '#ff9f0d', fontWeight: 800,
-                boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-                display: 'flex', alignItems: 'center', gap: '8px',
+                position: 'absolute', top: '14px', right: '14px',
+                background: 'rgba(11, 14, 20, 0.8)',
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                padding: '6px 12px', borderRadius: '8px',
+                fontSize: '0.78rem', color: '#f1f5f9', fontWeight: 600,
+                display: 'flex', alignItems: 'center', gap: '7px',
                 zIndex: 3,
-                letterSpacing: '0.8px'
               }}>
                 {NANO_ICONS[selectedShot] ? (
                   <img
                     src={NANO_ICONS[selectedShot]}
                     alt=""
-                    style={{ width: '22px', height: '22px', borderRadius: '6px', objectFit: 'cover' }}
+                    style={{ width: '18px', height: '18px', borderRadius: '4px', objectFit: 'cover' }}
                   />
                 ) : (
-                  <span style={{ fontSize: '1.2rem' }}>{availableShots[selectedShot]?.emoji}</span>
+                  <span style={{ fontSize: '1rem' }}>{availableShots[selectedShot]?.emoji}</span>
                 )}
-                <span>{availableShots[selectedShot]?.name.toUpperCase()}</span>
+                <span>{availableShots[selectedShot]?.name}</span>
               </div>
             )}
           </div>
@@ -1018,26 +1006,26 @@ function CameraFeed() {
           </div>
 
           {/* Statistics Bar */}
-          <div className="mono-telemetry" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#94a3b8', padding: '12px 8px' }}>
-            <span>LIVE STREAM: {cameraReady && liveFps > 0 ? `${liveFps} FPS` : 'OFFLINE'}</span>
-            <span>TOTAL FRAMES: {frameCount}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#94a3b8', padding: '10px 4px 0', fontVariantNumeric: 'tabular-nums' }}>
+            <span>{cameraReady && liveFps > 0 ? `${liveFps} fps` : 'Camera offline'}</span>
+            <span>{frameCount} frames</span>
           </div>
 
-          {/* Live Telemetry HUD Card below the Camera feed */}
-          <div className="cyber-card" style={{ padding: '24px', marginTop: '16px' }}>
+          {/* Live angles card */}
+          <div className="cyber-card" style={{ padding: '20px', marginTop: '14px' }}>
             <h3 style={{
-              margin: '0 0 18px', fontSize: '0.9rem',
-              textTransform: 'uppercase', letterSpacing: '1.5px',
-              color: '#ff9f0d', fontWeight: 800,
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+              margin: '0 0 12px', fontSize: '0.92rem',
+              color: '#f1f5f9', fontWeight: 650,
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             }}>
-              <span>Live HUD Telemetry</span>
+              <span>Live Angles</span>
               <span style={{
-                fontSize: '0.62rem', background: 'rgba(0, 245, 160, 0.12)', color: '#00f5a0',
-                padding: '3px 12px', borderRadius: '20px', textTransform: 'uppercase', letterSpacing: '0.8px',
-                border: '1px solid rgba(0, 245, 160, 0.25)',
-                boxShadow: '0 0 10px rgba(0,245,160,0.1)'
-              }}>{cameraReady ? `Active · ${liveSpace}` : 'Calibrating'}</span>
+                fontSize: '0.72rem',
+                background: 'rgba(255, 255, 255, 0.05)',
+                color: cameraReady ? '#4ade80' : '#94a3b8',
+                padding: '3px 9px', borderRadius: '6px', fontWeight: 600,
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+              }}>{cameraReady ? `Live · ${liveSpace}` : 'Waiting'}</span>
             </h3>
 
             <div className="telemetry-grid">
@@ -1086,48 +1074,29 @@ function CameraFeed() {
             </div>
           </div>
 
-          {/* Premium Coach Calibration Tip Card */}
-          <div className="cyber-card" style={{ 
-            padding: '16px 20px', 
-            background: 'rgba(0, 245, 160, 0.02)', 
-            border: '1px solid rgba(0, 245, 160, 0.12)', 
-            borderRadius: '16px',
-            marginTop: '16px',
-            fontSize: '0.8rem',
-            color: '#cbd5e1',
-            lineHeight: 1.4,
+          {/* Camera setup note */}
+          <div className="cyber-card" style={{
+            padding: '14px 16px',
+            marginTop: '14px',
+            fontSize: '0.82rem',
+            color: '#94a3b8',
+            lineHeight: 1.45,
             display: 'flex',
             alignItems: 'center',
-            gap: '12px'
+            gap: '12px',
           }}>
-            <span style={{
-              background: 'rgba(0, 245, 160, 0.08)',
-              padding: '10px',
-              borderRadius: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 0 15px rgba(0, 245, 160, 0.1)',
-              flexShrink: 0
-            }}>
-              <svg width="20" height="20" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="#00f5a0">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
-              </svg>
-            </span>
-            <div>
-              <strong style={{ color: '#00f5a0', display: 'block', marginBottom: '2px', textTransform: 'uppercase', letterSpacing: '0.5px', fontSize: '0.75rem' }}>
-                Coach Calibration Tip
-              </strong>
-              <span>For optimal joint tracking, stand 2–3m back from your camera and ensure your entire body remains visible within the frame.</span>
-            </div>
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth="1.75" stroke="#4ade80" style={{ flexShrink: 0 }}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+            </svg>
+            <span><strong style={{ color: '#e2e8f0', fontWeight: 600 }}>Camera setup:</strong> Stand 2–3 m back so your full body stays inside the frame.</span>
           </div>
         </div>
 
-        {/* Step 3: Controls & Diagnostics */}
+        {/* Step 3: Controls & feedback */}
         <div className={`right-diagnostics ${mobileTab !== 'results' ? 'mobile-hide' : ''}`} style={{ width: '100%' }}>
           <div className="step-header">
             <span className="step-number">03</span>
-            <h2>Controls & Diagnostics</h2>
+            <h2>Controls &amp; feedback</h2>
           </div>
 
           {/* Mobile Orientation Alert */}
@@ -1154,13 +1123,12 @@ function CameraFeed() {
           )}
 
           {/* Controls Card */}
-          <div className="cyber-card" style={{ padding: '24px', marginBottom: '16px' }}>
+          <div className="cyber-card" style={{ padding: '20px', marginBottom: '16px' }}>
             <h3 style={{
-              margin: '0 0 24px', fontSize: '0.9rem',
-              textTransform: 'uppercase', letterSpacing: '1.5px',
-              color: '#f8fafc', fontWeight: 800,
+              margin: '0 0 16px', fontSize: '0.92rem',
+              color: '#f1f5f9', fontWeight: 650,
             }}>
-              Cockpit Command
+              Controls
             </h3>
             <Controls
               onStart={handleStart}
@@ -1194,13 +1162,12 @@ function CameraFeed() {
             )}
             
             {/* Hands-Free Auto-Record Toggle */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '24px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
               <div>
-                <div style={{ fontSize: '14px', fontWeight: 800, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="#00f5a0"><path strokeLinecap="round" strokeLinejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
-                  Auto-Record (Hands-free)
+                <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#f1f5f9' }}>
+                  Auto-record
                 </div>
-                <div style={{ fontSize: '13px', color: '#cbd5e1', marginTop: '4px' }}>Triggers countdown in stance</div>
+                <div style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '2px' }}>Starts a countdown when you hold stance</div>
               </div>
               <button
                 role="switch"
@@ -1215,28 +1182,26 @@ function CameraFeed() {
                   speakCoachingCue(autoRecordEnabled ? "Hands-free auto-record disabled." : "Hands-free auto-record activated. Stand back in stance.", true);
                 }}
                 style={{
-                  width: '46px', height: '24px', borderRadius: '12px',
-                  border: 'none', background: autoRecordEnabled ? '#00f5a0' : '#1e293b',
-                  position: 'relative', cursor: 'pointer', transition: 'background-color 0.25s',
-                  boxShadow: autoRecordEnabled ? '0 0 12px rgba(0,245,160,0.35)' : 'none'
+                  width: '44px', height: '24px', borderRadius: '999px', flexShrink: 0,
+                  border: 'none', background: autoRecordEnabled ? '#22c55e' : '#334155',
+                  position: 'relative', cursor: 'pointer', transition: 'background-color 0.2s',
                 }}
               >
                 <div style={{
-                  width: '18px', height: '18px', borderRadius: '50%', background: autoRecordEnabled ? '#0b0f19' : '#fff',
-                  position: 'absolute', top: '3px', left: autoRecordEnabled ? '25px' : '3px',
-                  transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+                  width: '18px', height: '18px', borderRadius: '50%', background: '#ffffff',
+                  position: 'absolute', top: '3px', left: autoRecordEnabled ? '23px' : '3px',
+                  transition: 'left 0.2s ease',
                 }} />
               </button>
             </div>
 
-            {/* Pro-Mirror blueprint Toggle */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '24px' }}>
+            {/* Stance guide toggle */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
               <div>
-                <div style={{ fontSize: '14px', fontWeight: 800, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="#00e5ff"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
-                  Pro-Mirror (Ghost Overlay)
+                <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#f1f5f9' }}>
+                  Stance guide
                 </div>
-                <div style={{ fontSize: '13px', color: '#cbd5e1', marginTop: '4px' }}>Overlays standard layout blueprints</div>
+                <div style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '2px' }}>Shows an alignment outline over the video</div>
               </div>
               <button
                 role="switch"
@@ -1248,16 +1213,15 @@ function CameraFeed() {
                   speakCoachingCue(ghostEnabled ? "Ghost blueprint outline off." : "Ghost blueprint outline on.", true);
                 }}
                 style={{
-                  width: '46px', height: '24px', borderRadius: '12px',
-                  border: 'none', background: ghostEnabled ? '#00e5ff' : '#1e293b',
-                  position: 'relative', cursor: 'pointer', transition: 'background-color 0.25s',
-                  boxShadow: ghostEnabled ? '0 0 12px rgba(0,229,255,0.35)' : 'none'
+                  width: '44px', height: '24px', borderRadius: '999px', flexShrink: 0,
+                  border: 'none', background: ghostEnabled ? '#22c55e' : '#334155',
+                  position: 'relative', cursor: 'pointer', transition: 'background-color 0.2s',
                 }}
               >
                 <div style={{
-                  width: '18px', height: '18px', borderRadius: '50%', background: ghostEnabled ? '#0b0f19' : '#fff',
-                  position: 'absolute', top: '3px', left: ghostEnabled ? '25px' : '3px',
-                  transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+                  width: '18px', height: '18px', borderRadius: '50%', background: '#ffffff',
+                  position: 'absolute', top: '3px', left: ghostEnabled ? '23px' : '3px',
+                  transition: 'left 0.2s ease',
                 }} />
               </button>
             </div>
@@ -1287,19 +1251,19 @@ function CameraFeed() {
             )}
           </div>
 
-          {/* Connection health pills */}
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'space-between' }}>
-            <div className="status-indicator-badge" style={{ flex: 1, justifyContent: 'center' }}>
+          {/* System status pills */}
+          <div style={{ display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
+            <div className="status-indicator-badge" style={{ flex: 1 }}>
               <span className={`status-dot ${cameraReady ? 'active' : 'inactive'}`} />
-              CAM ACTIVE
+              Camera
             </div>
-            <div className="status-indicator-badge" style={{ flex: 1, justifyContent: 'center' }}>
+            <div className="status-indicator-badge" style={{ flex: 1 }}>
               <span className={`status-dot ${poseReady ? 'active' : 'inactive'}`} />
-              POSE-AI
+              Tracking
             </div>
-            <div className="status-indicator-badge" style={{ flex: 1, justifyContent: 'center' }}>
+            <div className="status-indicator-badge" style={{ flex: 1 }}>
               <span className={`status-dot ${apiReady ? 'active' : 'inactive'}`} />
-              API ONLINE
+              Server
             </div>
           </div>
         </div>

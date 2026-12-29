@@ -53,25 +53,39 @@ export default function InstallButton() {
 
   return (
     <button
+      type="button"
       onClick={isIOS ? handleIOSInstall : handleInstall}
       className="install-button"
-      title="Download ShadowCoach as an app"
+      title="Install CricketCoach as an app"
       style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
         padding: '8px 14px',
-        fontSize: '14px',
-        fontWeight: '500',
-        backgroundColor: '#10b981',
-        color: 'white',
-        border: 'none',
-        borderRadius: '6px',
+        fontSize: '0.82rem',
+        fontWeight: 600,
+        backgroundColor: 'rgba(255, 255, 255, 0.06)',
+        color: '#e2e8f0',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
+        borderRadius: '8px',
         cursor: 'pointer',
-        transition: 'all 0.3s ease',
+        transition: 'background-color 0.2s ease, border-color 0.2s ease',
         whiteSpace: 'nowrap',
+        flexShrink: 0,
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#059669')}
-      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#10b981')}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
+        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
+        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+      }}
     >
-      ⬇️ {isIOS ? 'Install App' : 'Get App'}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+      </svg>
+      {isIOS ? 'Install App' : 'Get App'}
     </button>
   );
 }

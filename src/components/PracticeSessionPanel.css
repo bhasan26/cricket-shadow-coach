@@ -1,13 +1,13 @@
 .practice-session {
-  --practice-accent: #047857;
-  padding: clamp(20px, 3vw, 30px);
+  --practice-accent: #16a34a;
+  padding: clamp(20px, 3vw, 24px);
   color: var(--text-secondary, #cbd5e1);
-  border: 1px solid rgba(0, 245, 160, 0.24);
-  border-radius: 16px;
-  background: var(--bg-surface, #1a2332);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: #121720;
 }
 
-html.dark .practice-session { --practice-accent: #00f5a0; }
+html.dark .practice-session { --practice-accent: #4ade80; }
 
 .practice-intro, .practice-heading, .practice-review, .practice-comparison {
   display: flex;

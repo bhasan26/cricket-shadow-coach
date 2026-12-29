@@ -1,35 +1,30 @@
 
 function Controls({ onStart, onStop, isRecording, isAnalyzing, isReady = true, recordingAllowed = true, setupLocked = false, isRightHanded = true, isBowling = false, onToggleHandedness }) {
   const btnBase = {
-    padding: '14px 24px',
+    padding: '12px 18px',
     fontSize: '0.88rem',
-    fontWeight: 800,
-    border: 'none',
-    borderRadius: '14px',
+    fontWeight: 650,
+    borderRadius: '10px',
     cursor: isAnalyzing ? 'not-allowed' : 'pointer',
-    transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+    transition: 'background-color 0.15s ease, opacity 0.15s ease',
     width: '100%',
-    letterSpacing: '0.8px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '10px',
-    textTransform: 'uppercase'
+    gap: '8px',
   };
 
   const handBtn = (active) => ({
     flex: 1,
-    padding: '10px',
+    padding: '9px 10px',
     fontSize: '0.8rem',
-    fontWeight: 800,
-    borderRadius: '10px',
+    fontWeight: 600,
+    borderRadius: '8px',
     cursor: isRecording ? 'not-allowed' : 'pointer',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-    border: active ? '1px solid rgba(0, 245, 160, 0.4)' : '1px solid rgba(255,255,255,0.08)',
-    background: active ? 'rgba(0, 245, 160, 0.15)' : 'transparent',
-    color: active ? '#00f5a0' : '#94a3b8',
-    transition: 'all 0.2s',
+    border: active ? '1px solid #22c55e' : '1px solid rgba(255, 255, 255, 0.1)',
+    background: active ? 'rgba(34, 197, 94, 0.12)' : '#171e29',
+    color: active ? '#4ade80' : '#94a3b8',
+    transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
   });
 
   return (
@@ -37,8 +32,8 @@ function Controls({ onStart, onStop, isRecording, isAnalyzing, isReady = true, r
       {/* Batting hand mirrors the reference; bowling arm selects the measured elbow. */}
       {onToggleHandedness && (
         <div>
-          <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px' }}>
-            {isBowling ? 'Bowling Arm' : 'Batting Hand'}
+          <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 500, marginBottom: '6px' }}>
+            {isBowling ? 'Bowling arm' : 'Batting hand'}
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <button type="button" aria-pressed={isRightHanded} disabled={isRecording || isAnalyzing || setupLocked} onClick={() => onToggleHandedness(true)} style={handBtn(isRightHanded)}>

@@ -1,58 +1,57 @@
 import { unlockMobileAudio } from '../audioCoaching';
 import { NANO_ICONS } from '../shotIcons';
 
-// "Choose Shot" drill grid (Step 01 of the live journey).
+// "Choose Shot" drill grid (Step 01 of the live practice flow).
 export default function ShotSelector({ availableShots, selectedShot, isRecording, onSelect, className }) {
   return (
-    <div className={`cyber-card ${className || ''}`} style={{ padding: '24px' }}>
+    <div className={`cyber-card ${className || ''}`} style={{ padding: '20px' }}>
       <div className="step-header">
         <span className="step-number">01</span>
-        <h2>Choose Shot</h2>
+        <h2>Choose a shot</h2>
       </div>
       <div className="drills-grid">
         {Object.entries(availableShots).map(([key, shot]) => {
           const isSelected = selectedShot === key;
           const isElite = shot.difficulty === 'Elite';
+          const isBeginner = shot.difficulty === 'Beginner';
+          const badgeStyle = isElite
+            ? { background: 'rgba(239, 68, 68, 0.12)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.25)' }
+            : isBeginner
+              ? { background: 'rgba(34, 197, 94, 0.12)', color: '#4ade80', border: '1px solid rgba(34, 197, 94, 0.25)' }
+              : { background: 'rgba(148, 163, 184, 0.1)', color: '#cbd5e1', border: '1px solid rgba(148, 163, 184, 0.2)' };
+
           return (
             <button
               key={key}
               onClick={() => { unlockMobileAudio(); onSelect(key); }}
               disabled={isRecording}
               className={`shot-card-btn ${isSelected ? 'active' : ''}`}
-              style={{ opacity: isRecording ? 0.4 : 1, cursor: isRecording ? 'not-allowed' : 'pointer' }}
+              style={{ opacity: isRecording ? 0.45 : 1, cursor: isRecording ? 'not-allowed' : 'pointer' }}
             >
               <span style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                width: '38px', height: '38px', borderRadius: '10px',
-                background: isSelected ? 'rgba(0, 245, 160, 0.1)' : 'rgba(255, 255, 255, 0.02)',
-                border: isSelected ? '1px solid rgba(0, 245, 160, 0.25)' : '1px solid rgba(255, 255, 255, 0.05)',
-                overflow: 'hidden',
-                filter: isSelected ? 'none' : 'drop-shadow(0 0 8px rgba(0, 245, 160, 0.25))',
-                transition: 'all 0.3s', flexShrink: 0,
+                width: '40px', height: '40px', borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                overflow: 'hidden', flexShrink: 0,
               }}>
                 <img
                   src={NANO_ICONS[key]}
                   alt={shot.name}
-                  style={{
-                    width: '100%', height: '100%', objectFit: 'cover',
-                    filter: isSelected ? 'none' : 'grayscale(35%) brightness(85%)',
-                  }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: '0.9rem', color: isSelected ? '#00f5a0' : '#f8fafc' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 650, fontSize: '0.9rem', color: isSelected ? '#4ade80' : '#f1f5f9' }}>
                   {shot.name}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: isSelected ? '#33f7b3' : '#94a3b8', marginTop: '2.5px', lineHeight: '1.25' }}>
+                <div style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '2px', lineHeight: '1.3' }}>
                   {shot.description}
                 </div>
               </div>
               <span style={{
-                fontSize: '0.58rem', padding: '4px 8px', borderRadius: '8px', fontWeight: 900,
-                background: isElite ? 'rgba(255, 51, 102, 0.12)' : 'rgba(255, 159, 13, 0.12)',
-                color: isElite ? '#ff3366' : '#ff9f0d',
-                border: isElite ? '1px solid rgba(255, 51, 102, 0.25)' : '1px solid rgba(255, 159, 13, 0.25)',
-                textTransform: 'uppercase', letterSpacing: '0.5px',
+                fontSize: '0.68rem', padding: '3px 8px', borderRadius: '6px', fontWeight: 600,
+                whiteSpace: 'nowrap', flexShrink: 0, ...badgeStyle,
               }}>
                 {shot.difficulty}
               </span>

@@ -1,47 +1,74 @@
-/* Symmetrical Cyberpunk-Luxury Dashboard Widgets & Telemetry Dials */
+/* Clean, restrained sports-coaching studio theme */
 
 .dashboard-journey {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 
-/* Top navigation buttons (moved off inline styles so :hover works reliably) */
-.app-header { flex-wrap: wrap; gap: 20px; }
-.brand-text-container { flex: 1 1 280px; }
-.top-nav-wrapper { min-width: 0; max-width: 100%; }
+/* Override global cyber-card with flat, calm surfaces (no neon glows or brackets) */
+.dashboard-journey .cyber-card {
+  background: #121720 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.cyber-card::after {
+  content: none !important;
+}
+
+/* Top navigation — keep nav pill + InstallButton on one horizontal row */
+.app-header {
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+.brand-text-container {
+  flex: 0 0 auto;
+}
+.top-nav-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
 .top-nav-buttons {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  background: rgba(0, 0, 0, 0.4);
+  flex-wrap: nowrap;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
   padding: 4px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .app-nav-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
+  gap: 6px;
+  padding: 8px 14px;
   background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   color: #94a3b8;
-  font-weight: 800;
-  font-size: 0.9rem;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .app-nav-btn:hover {
-  color: #ffffff;
+  color: #f8fafc;
 }
 
 .app-nav-btn.active {
-  background: rgba(0, 245, 160, 0.15);
-  color: #00f5a0;
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
 }
 
 /* Footer text links rendered as buttons for real navigation */
@@ -52,59 +79,58 @@
   cursor: pointer;
   font: inherit;
   color: #cbd5e1;
-  transition: color 0.2s;
+  transition: color 0.15s;
 }
 
 .footer-link-btn:hover {
-  color: #00f5a0;
+  color: #4ade80;
 }
 
 .main-journey-grid {
   display: grid;
-  grid-template-columns: 65% calc(35% - 32px);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 24px;
   align-items: start;
 }
 
 .step-header {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .step-number {
-  font-family: 'Chakra Petch', monospace;
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: rgba(148, 163, 184, 0.4);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
 }
 
 .step-header h2 {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: #f8fafc;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
+  font-size: 1rem;
+  font-weight: 650;
+  color: #f1f5f9;
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
 .drills-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .telemetry-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-top: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin-top: 12px;
 }
 
 .telemetry-grid-full {
   grid-column: span 2;
-  margin-top: -8px;
+  margin-top: -2px;
 }
 
 /* Quick 3-up key-stats strip (mobile only — hidden on tablet/desktop) */
@@ -118,30 +144,28 @@
   align-items: center;
   gap: 2px;
   padding: 10px 6px;
-  background: rgba(8, 14, 27, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
+  background: #121720;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
 }
 .key-stat-value {
-  font-size: 1.3rem;
-  font-weight: 900;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.1;
 }
 .key-stat-label {
-  font-size: 0.62rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 0.68rem;
+  font-weight: 600;
   color: #94a3b8;
 }
 
 .camera-container {
   position: relative;
-  border-radius: 24px;
+  border-radius: 14px;
   overflow: hidden;
-  background: #020617;
+  background: #070a0f;
   aspect-ratio: 4/3;
-  max-height: 420px;
+  max-height: 460px;
   width: 100%;
 }
 .camera-container video {
@@ -168,67 +192,114 @@
 /* Flip-camera control — 44px thumb target */
 .flip-camera-btn {
   position: absolute;
-  bottom: 16px;
-  right: 16px;
+  bottom: 14px;
+  right: 14px;
   z-index: 4;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(15, 23, 42, 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #00f5a0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 14, 20, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f1f5f9;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  transition: transform 0.2s, background-color 0.2s;
+  transition: transform 0.15s, background-color 0.15s;
+}
+.flip-camera-btn:hover {
+  background: rgba(30, 41, 59, 0.9);
 }
 .flip-camera-btn:active {
-  transform: scale(0.92);
-  background: rgba(0, 245, 160, 0.18);
+  transform: scale(0.94);
 }
 
-/* Symmetrical high-tech corner tech brackets for premium cards */
-.cyber-card::after {
-  content: '';
-  position: absolute;
+/* Sticky bottom analytics consent bar (stays below footer, never covers camera) */
+.analytics-consent-bar {
+  position: sticky;
   bottom: 0;
-  right: 0;
-  width: 12px;
-  height: 12px;
-  border-right: 2px solid var(--accent-mint, #00f5a0);
-  border-bottom: 2px solid var(--accent-mint, #00f5a0);
-  border-bottom-right-radius: 4px;
-  opacity: 0;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  transform: translate(3px, 3px);
-  pointer-events: none;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 20px;
+  background: #121720;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.analytics-consent-bar p {
+  margin: 0;
+}
+.analytics-consent-bar a {
+  color: #4ade80;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.analytics-consent-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.consent-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.consent-btn.decline {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+.consent-btn.decline:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.consent-btn.accept {
+  background: #22c55e;
+  border: 1px solid #22c55e;
+  color: #052e16;
+}
+.consent-btn.accept:hover {
+  background: #16a34a;
 }
 
-.cyber-card:hover::after {
-  opacity: 0.85;
-  transform: translate(0, 0);
-}
-
-@media (max-width: 1200px) {
+@media (max-width: 1120px) {
   .main-journey-grid {
     grid-template-columns: 1fr;
   }
   .drills-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 900px) {
+  .app-header {
+    flex-wrap: wrap;
+    padding: 12px 16px !important;
+  }
+  .top-nav-wrapper {
+    width: 100%;
+    justify-content: space-between;
+  }
   .main-journey-grid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
   .drills-grid {
     grid-template-columns: 1fr;
+  }
+
+  .analytics-consent-bar {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    justify-content: space-between;
   }
 
   /* Mobile App Shell & Tabs */
@@ -244,11 +315,9 @@
   }
 
   .main-content {
-    /* Clear the fixed tab bar incl. the home-indicator safe area */
     padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
   }
 
-  /* Surface the quick key-stats strip on mobile */
   .key-stats-strip {
     display: flex;
     gap: 8px;
@@ -261,18 +330,16 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    background: rgba(11, 15, 25, 0.98);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(11, 14, 20, 0.98);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     z-index: 1000;
-    border-top: 1px solid rgba(255,255,255,0.05);
-    /* Bottom padding respects notched-phone home indicator */
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
     padding-left: calc(16px + env(safe-area-inset-left));
     padding-right: calc(16px + env(safe-area-inset-right));
     justify-content: space-around;
     align-items: center;
-    box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
   }
 
   .mobile-tab-btn {
@@ -283,33 +350,20 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     font-size: 0.66rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     cursor: pointer;
-    transition: all 0.25s;
+    transition: color 0.15s;
     padding: 6px 10px;
     min-width: 56px;
-    min-height: 48px; /* thumb-friendly target */
+    min-height: 48px;
     flex: 1;
   }
 
-  .mobile-tab-btn svg {
-    font-size: 1.4rem;
-    opacity: 0.7;
-    transition: all 0.25s;
-  }
-
   .mobile-tab-btn.active {
-    color: #00f5a0;
-  }
-
-  .mobile-tab-btn.active svg {
-    opacity: 1;
-    filter: drop-shadow(0 0 8px rgba(0,245,160,0.5));
-    transform: translateY(-2px);
+    color: #4ade80;
   }
 }
 
@@ -320,10 +374,12 @@
 }
 
 /* Fix Top Nav on Mobile — keep a single compact horizontal row */
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .top-nav-wrapper {
     width: 100% !important;
     max-width: 100% !important;
+    flex-direction: column;
+    gap: 8px;
   }
   .top-nav-buttons {
     flex-direction: row !important;
@@ -335,11 +391,10 @@
     flex: 1 1 0 !important;
     min-width: 0 !important;
     justify-content: center !important;
-    padding: 9px 4px !important;
-    font-size: 0.66rem !important;
+    padding: 8px 4px !important;
+    font-size: 0.64rem !important;
     letter-spacing: 0 !important;
   }
-  /* Drop icons on small screens so the labels never wrap */
   .nav-icon {
     display: none !important;
   }
@@ -350,27 +405,20 @@
   }
   .app-header {
     flex-direction: column !important;
-    gap: 12px !important;
-    /* Keep the sticky header clear of the notch in standalone/PWA mode */
+    gap: 10px !important;
     padding: calc(10px + env(safe-area-inset-top)) 14px 12px !important;
   }
   .brand-text-container {
-    flex-wrap: wrap !important;
     justify-content: center !important;
-    text-align: center !important;
   }
-
-  /* Compact hero so content is reachable without long scroll */
   .hero-banner {
-    padding: 12px 0 8px !important;
+    padding: 12px 14px 8px !important;
   }
   .hero-subtitle {
     display: none !important;
   }
-
-  /* Tighten card spacing — inline padding needs !important to override */
   .dashboard-journey {
-    gap: 18px !important;
+    gap: 16px !important;
   }
   .cyber-card,
   .camera-telemetry-panel > .cyber-card,
@@ -378,191 +426,146 @@
     padding: 16px !important;
   }
   .step-header {
-    margin-bottom: 14px !important;
+    margin-bottom: 12px !important;
   }
-  .step-header h2 {
-    font-size: 0.95rem !important;
-    letter-spacing: 1px !important;
-  }
-  /* Keep the live video from dominating the viewport on phones */
   .camera-container {
     max-height: 56vh !important;
   }
-  /* Telemetry gauges go single-column so labels/values stay readable */
   .telemetry-grid {
     grid-template-columns: 1fr !important;
     gap: 4px !important;
-    margin-top: 16px !important;
+    margin-top: 12px !important;
   }
   .telemetry-grid-full {
     grid-column: span 1 !important;
     margin-top: 0 !important;
   }
-  /* Compact shot picker cards */
   .shot-card-btn {
-    padding: 14px 14px !important;
+    padding: 12px 14px !important;
     gap: 12px !important;
-    border-radius: 14px !important;
   }
-  .shot-card-btn:hover:not(:disabled) {
-    transform: none !important;
-  }
-
-  /* Readability floor for live data (min ~14px) */
   .gauge-row-head {
-    font-size: 0.9rem !important;
+    font-size: 0.88rem !important;
   }
   .gauge-bar {
-    height: 11px !important;
+    height: 8px !important;
   }
 }
 
-/* Tactical Cockpit Command Buttons */
+/* Flat, clean action buttons */
 .btn-primary {
-  background: linear-gradient(135deg, #00f5a0 0%, #00b876 100%);
-  color: #0b0f19;
-  border: 1px solid rgba(0, 245, 160, 0.4);
-  box-shadow: 0 4px 20px rgba(0, 245, 160, 0.25);
-  font-weight: 800;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #22c55e;
+  color: #052e16;
+  border: 1px solid #22c55e;
+  box-shadow: none;
+  font-weight: 650;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #33f7b3 0%, #009962 100%);
-  transform: translateY(-2px);
-  border-color: rgba(0, 245, 160, 0.7);
-  box-shadow: 0 8px 30px rgba(0, 245, 160, 0.4);
+  background: #16a34a;
+  border-color: #16a34a;
 }
 
 .btn-warning {
-  background: linear-gradient(135deg, #ff9f0d 0%, #d47e00 100%);
-  color: #0b0f19;
-  border: 1px solid rgba(255, 159, 13, 0.45);
-  box-shadow: 0 4px 20px rgba(255, 159, 13, 0.25);
-  font-weight: 800;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #f59e0b;
+  color: #1f1300;
+  border: 1px solid #f59e0b;
+  box-shadow: none;
+  font-weight: 650;
+  transition: background-color 0.15s ease;
 }
 
 .btn-warning:hover:not(:disabled) {
-  background: linear-gradient(135deg, #ffb23e 0%, #b86d00 100%);
-  transform: translateY(-2px);
-  border-color: rgba(255, 159, 13, 0.7);
-  box-shadow: 0 8px 30px rgba(255, 159, 13, 0.4);
+  background: #d97706;
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, #ff3366 0%, #cc0033 100%);
+  background: #dc2626;
   color: #ffffff;
-  border: 1px solid rgba(255, 51, 102, 0.4);
-  box-shadow: 0 4px 20px rgba(255, 51, 102, 0.22);
-  font-weight: 800;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #dc2626;
+  box-shadow: none;
+  font-weight: 650;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: linear-gradient(135deg, #ff5c85 0%, #aa002b 100%);
-  transform: translateY(-2px);
-  border-color: rgba(255, 51, 102, 0.7);
-  box-shadow: 0 8px 30px rgba(255, 51, 102, 0.35);
+  background: #b91c1c;
 }
 
-/* Symmetrical Tactical Skill Cards */
+/* Drill selector cards */
 .shot-card-btn {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 18px 24px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  background: rgba(15, 23, 42, 0.45);
-  color: #94a3b8;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #171e29;
+  color: #cbd5e1;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   text-align: left;
   width: 100%;
   position: relative;
-  overflow: hidden;
-}
-
-.shot-card-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4.5px;
-  height: 100%;
-  background: transparent;
-  transition: background-color 0.25s;
 }
 
 .shot-card-btn:hover:not(:disabled) {
-  background: rgba(30, 41, 59, 0.45);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-  transform: translateX(4px);
+  background: #1e2633;
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .shot-card-btn.active {
-  background: linear-gradient(135deg, rgba(0, 245, 160, 0.12) 0%, rgba(0, 229, 255, 0.04) 100%);
-  border: 1.5px solid #00f5a0 !important;
-  color: #00f5a0;
-  box-shadow: 0 0 25px rgba(0, 245, 160, 0.18);
+  background: rgba(34, 197, 94, 0.09);
+  border: 1px solid #22c55e !important;
+  color: #f8fafc;
 }
 
-.shot-card-btn.active::before {
-  background: #00f5a0;
-  box-shadow: 0 0 12px #00f5a0;
-}
-
-/* Glowing digital telemetry progress bars */
+/* Clean progress bars for live angles */
 .gauge-bar {
-  height: 9px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.02);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
   position: relative;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
 .gauge-fill {
   height: 100%;
-  border-radius: 4px;
-  transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.3s;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
 }
 
-/* Symmetrical Responsive padding wrapper */
 .main-content {
-  padding: 10px 40px 24px;
+  padding: 20px 32px 32px;
 }
 
 @media (max-width: 1024px) {
   .main-content {
-    padding: 10px 24px 24px;
+    padding: 16px 20px 28px;
   }
 }
 
 @media (max-width: 640px) {
   .main-content {
-    padding: 10px 14px 40px;
+    padding: 12px 14px 40px;
   }
 }
 
-/* Status lights */
+/* System status pills — always single-line */
 .status-indicator-badge {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.72rem;
-  font-weight: 800;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: #cbd5e1;
-  padding: 8px 16px;
-  border-radius: 30px;
-  background: rgba(15, 23, 42, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #121720;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
 }
 
 .status-dot {
@@ -570,29 +573,15 @@
   height: 7px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .status-dot.active {
-  background: #00f5a0;
-  box-shadow: 0 0 12px #00f5a0;
+  background: #22c55e;
 }
 
 .status-dot.inactive {
-  background: #ff3366;
-  box-shadow: 0 0 12px #ff3366;
-}
-
-/* Glow texts */
-.glow-text-mint {
-  text-shadow: 0 0 12px rgba(0, 245, 160, 0.45);
-}
-
-.glow-text-amber {
-  text-shadow: 0 0 12px rgba(255, 159, 13, 0.45);
-}
-
-.glow-text-pink {
-  text-shadow: 0 0 12px rgba(255, 51, 102, 0.45);
+  background: #ef4444;
 }
 
 /* Loading and recovery stay visible over the camera on both mobile and desktop. */
@@ -607,7 +596,7 @@
   padding: 24px;
   gap: 16px;
   color: #cbd5e1;
-  background: rgba(3, 7, 18, 0.92);
+  background: rgba(11, 14, 20, 0.92);
   text-align: center;
 }
 
@@ -615,5 +604,5 @@
   margin-top: 12px;
   font-size: 0.8rem;
   line-height: 1.5;
-  color: #cbd5e1;
+  color: #94a3b8;
 }

@@ -25,18 +25,17 @@ const TAB_TO_PATH = {
 const LoadingFallback = () => (
   <div style={{
     minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: '#050505', color: '#00f5a0', fontWeight: 800, letterSpacing: '1px',
-    textTransform: 'uppercase',
+    background: '#0b0e14', color: '#94a3b8', fontWeight: 600, fontSize: '0.9rem',
   }}>
-    Loading AI Modules...
+    Loading camera tools…
   </div>
 );
 
 function AnalysisLayout({ children, description }) {
   return (
     <div style={{
-      minHeight: '100vh', background: '#050505',
-      fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif", color: '#f8fafc',
+      minHeight: '100vh', background: '#0b0e14',
+      fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif", color: '#f1f5f9',
     }}>
       <Header />
       <Hero description={description} />

@@ -8,10 +8,10 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
   const scorePercentage = Math.min(100, Math.max(0, score || 0));
 
   const getScoreColor = (s) => {
-    if (s >= 80) return '#00f5a0'; // Electric Mint Green
-    if (s >= 60) return '#00e5ff'; // Cyberpunk Blue
-    if (s >= 40) return '#ff9f0d'; // Hyper-Neon Amber
-    return '#ff3366'; // Neon Pink
+    if (s >= 80) return '#22c55e';
+    if (s >= 60) return '#38bdf8';
+    if (s >= 40) return '#f59e0b';
+    return '#ef4444';
   };
 
   // Low measurement confidence (short delivery window / poor joint tracking):
@@ -20,11 +20,11 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
   const scoreColor = isLowConfidence ? '#64748b' : getScoreColor(scorePercentage);
 
   const getScoreLabel = (s) => {
-    if (s >= 80) return 'CLOSE MATCH';
-    if (s >= 60) return 'BUILDING CONSISTENCY';
-    if (s >= 40) return 'KEEP PRACTICING';
-    if (s > 0) return 'TRY ANOTHER REP';
-    return 'STANDBY';
+    if (s >= 80) return 'Close match';
+    if (s >= 60) return 'Building consistency';
+    if (s >= 40) return 'Keep practicing';
+    if (s > 0) return 'Try another rep';
+    return 'Ready';
   };
 
   const hasDetails = analysisResult && analysisResult.angle_scores && Object.keys(analysisResult.angle_scores).length > 0;
@@ -78,70 +78,68 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
   return (
     <div>
       <h3 style={{
-        margin: '0 0 18px', fontSize: '0.9rem',
-        textTransform: 'uppercase', letterSpacing: '2px',
-        color: '#f8fafc', fontWeight: 800,
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        margin: '0 0 16px', fontSize: '0.92rem',
+        color: '#f1f5f9', fontWeight: 650,
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
       }}>
-        <span>Telemetry Diagnostics</span>
+        <span>Shot Breakdown</span>
         {shotName && (
-          <span style={{ 
-            textTransform: 'uppercase', 
-            fontSize: '0.7rem', 
-            color: scoreColor, 
-            fontWeight: 900, 
-            letterSpacing: '1px',
-            background: `${scoreColor}12`,
-            padding: '4px 12px',
-            borderRadius: '20px',
-            border: `1px solid ${scoreColor}25`,
-            boxShadow: `0 0 10px ${scoreColor}15`
+          <span style={{
+            fontSize: '0.72rem',
+            color: scoreColor,
+            fontWeight: 600,
+            background: 'rgba(255, 255, 255, 0.05)',
+            padding: '3px 10px',
+            borderRadius: '6px',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
           }}>
             {shotName}
           </span>
         )}
       </h3>
 
-      {/* Cyberpunk Speedometer Gauge */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '22px', marginBottom: '20px' }}>
-        <div style={{ position: 'relative', width: '92px', height: '92px', filter: `drop-shadow(0 0 12px ${scoreColor}25)` }}>
-          <svg width="92" height="92" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.02)" strokeWidth="6.5" />
+      {/* Flat score ring */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '18px', marginBottom: '18px' }}>
+        <div style={{ position: 'relative', width: '80px', height: '80px', flexShrink: 0 }}>
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
             <circle
               cx="40" cy="40" r="34" fill="none"
-              stroke={scoreColor} strokeWidth="6.5" strokeLinecap="round"
+              stroke={scorePercentage > 0 ? scoreColor : 'transparent'} strokeWidth="6" strokeLinecap="round"
               strokeDasharray={`${(scorePercentage / 100) * 213.6} 213.6`}
               transform="rotate(-90 40 40)"
-              style={{ transition: 'stroke-dasharray 1.2s cubic-bezier(0.1, 0.8, 0.25, 1), stroke 0.3s' }}
+              style={{ transition: 'stroke-dasharray 0.8s ease, stroke 0.2s' }}
             />
           </svg>
-          <div className="mono-telemetry" style={{
+          <div style={{
             position: 'absolute', inset: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '1.75rem', fontWeight: 900, color: scoreColor,
-            textShadow: `0 0 12px ${scoreColor}40`,
+            fontSize: '1.5rem', fontWeight: 700,
+            color: scorePercentage > 0 ? scoreColor : '#cbd5e1',
+            fontVariantNumeric: 'tabular-nums',
           }}>
-            {scorePercentage}
+            {scorePercentage > 0 ? scorePercentage : '—'}
           </div>
         </div>
         <div>
-          <div style={{ 
-            fontSize: '1.05rem', fontWeight: 900, color: scoreColor, marginBottom: '4px',
-            letterSpacing: '1.5px', textShadow: `0 0 8px ${scoreColor}15`
+          <div style={{
+            fontSize: '1rem', fontWeight: 650,
+            color: scorePercentage > 0 || isLowConfidence ? scoreColor : '#f1f5f9',
+            marginBottom: '2px',
           }}>
             {isLowConfidence ? 'RECORD AGAIN' : getScoreLabel(scorePercentage)}
           </div>
-          <div style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px' }}>
-            {isBowling ? 'Indicative movement score' : 'Technique match / 100'}
+          <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+            {isBowling ? 'Indicative movement score' : 'Reference match out of 100'}
           </div>
           {isLowConfidence && (
             <div style={{
-              marginTop: '6px', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.8px',
-              textTransform: 'uppercase', color: '#94a3b8',
-              background: 'rgba(148, 163, 184, 0.08)', border: '1px solid rgba(148, 163, 184, 0.25)',
-              borderRadius: '20px', padding: '3px 10px', display: 'inline-block',
+              marginTop: '6px', fontSize: '0.7rem', fontWeight: 600,
+              color: '#cbd5e1',
+              background: 'rgba(148, 163, 184, 0.1)', border: '1px solid rgba(148, 163, 184, 0.25)',
+              borderRadius: '6px', padding: '2px 8px', display: 'inline-block',
             }}>
-              ⚠ Low confidence — indicative only
+              Low confidence — indicative only
             </div>
           )}
         </div>
@@ -151,20 +149,17 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
         <p className="practice-note">A movement comparison with reference strokes. This score is practice guidance; it has not been validated as a measure of playing ability.</p>
       )}
 
-      {/* Cyberpunk feedback message board */}
-      <div className="mono-telemetry" style={{
-        fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.6,
-        padding: '16px', background: 'rgba(8, 14, 27, 0.5)', borderRadius: '16px',
-        minHeight: '44px', marginBottom: '18px',
-        borderTop: '1px solid rgba(255,255,255,0.03)',
-        borderRight: '1px solid rgba(255,255,255,0.03)',
-        borderBottom: '1px solid rgba(255,255,255,0.03)',
-        borderLeft: `4.5px solid ${scoreColor}`,
-        boxShadow: 'inset 0 4px 10px rgba(0,0,0,0.5)',
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
-        fontWeight: 400
+      {/* Feedback message box */}
+      <div style={{
+        fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.55,
+        padding: '12px 14px', background: '#171e29', borderRadius: '10px',
+        minHeight: '44px', marginBottom: '14px',
+        borderTop: '1px solid rgba(255,255,255,0.06)',
+        borderRight: '1px solid rgba(255,255,255,0.06)',
+        borderBottom: '1px solid rgba(255,255,255,0.06)',
+        borderLeft: `3px solid ${scorePercentage > 0 || isLowConfidence ? scoreColor : '#475569'}`,
       }}>
-        {message || 'Ready for shadow practice. Calibrate your feet in the footprint blueprints and swing.'}
+        {message || 'Ready for practice. Line up in the stance guide and play a shot.'}
       </div>
 
       {/* Camera-angle warning (side-on filming makes elbow angles unreliable) */}
