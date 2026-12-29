@@ -2,10 +2,27 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// src/shotClassifier.js loads the matching ONNX Runtime WASM binary from jsDelivr
+// at runtime, so omit the 26+ MB bundled copy from production build output.
+function excludeLocalOrtWasm() {
+  return {
+    name: 'exclude-local-ort-wasm',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      for (const fileName of Object.keys(bundle)) {
+        if (/^assets\/ort-wasm.*\.wasm$/.test(fileName)) {
+          delete bundle[fileName]
+        }
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    excludeLocalOrtWasm(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',

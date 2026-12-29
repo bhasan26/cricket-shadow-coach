@@ -91,6 +91,37 @@ def load_clip(path):
     return landmarks_from_video(path)
 
 
+def summarize_confusion(records):
+    """
+    Build a per-shot confusion matrix and confident false-match count from
+    ``(expected_shot, predicted_shot, confident)`` tuples.
+    """
+    labels = sorted({exp for exp, _, _ in records} | {pred for _, pred, _ in records if pred and pred != "-"})
+    matrix = {exp: {pred: 0 for pred in labels} for exp in labels}
+    false_confident = 0
+    for exp, pred, confident in records:
+        if pred in matrix.get(exp, {}):
+            matrix[exp][pred] += 1
+        if confident and pred != exp:
+            false_confident += 1
+    return labels, matrix, false_confident
+
+
+def print_confusion_matrix(records):
+    if not records:
+        return
+    labels, matrix, false_confident = summarize_confusion(records)
+    width = max(len(label) for label in labels)
+    print("\nConfusion matrix (rows = expected, cols = predicted):")
+    print(" " * (width + 2) + "  ".join(f"{i:>4d}" for i in range(len(labels))))
+    for exp in labels:
+        counts = "  ".join(f"{matrix[exp][pred]:>4d}" for pred in labels)
+        print(f"{exp:>{width}}  {counts}")
+    for i, label in enumerate(labels):
+        print(f"  [{i}] {label}")
+    print(f"confident false matches : {false_confident}")
+
+
 def angle_sequence(frames):
     return [
         extract_shot_angles(f["image"], world_landmarks=f.get("world"))
@@ -138,7 +169,7 @@ def main():
     print("-" * 70)
 
     identified = correct = 0
-    scores, tracking = [], []
+    scores, tracking, match_records = [], [], []
     for shot, paths in clips.items():
         for path in paths:
             try:
@@ -173,9 +204,11 @@ def main():
 
             match = identify_shot(angles, is_right_handed=args.right_handed)
             best = match["best"] if match else "-"
+            confident = bool(match and match["confident"])
             hit = bool(match and match["best"] == shot)
             identified += 1
             correct += hit
+            match_records.append((shot, best, confident))
             print(f"{label:<34}{result['score']:>6}{best:>18}{'yes' if hit else 'NO':>5}"
                   f"{quality:>6.0f}%")
 
@@ -188,6 +221,7 @@ def main():
     if identified:
         accuracy = 100.0 * correct / identified
         print(f"shot identification   : {accuracy:.0f}%  ({correct}/{identified})")
+        print_confusion_matrix(match_records)
         print()
         print("This is a REAL accuracy number, unlike run_eval.py. Compare it "
               "against the 100% that harness reports on synthetic reps — any gap "

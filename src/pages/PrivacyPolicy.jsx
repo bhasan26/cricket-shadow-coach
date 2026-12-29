@@ -38,7 +38,7 @@ export default function PrivacyPolicy({ onNavigate }) {
 
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontStyle: 'italic', color: 'var(--text-primary)', marginTop: '48px', marginBottom: '16px' }}>3. Analytics</h2>
           <p style={{ marginBottom: '24px' }}>
-            This site loads <strong>Google Analytics</strong> (gtag.js) to measure aggregate, anonymous usage such as page views and browser type. Google may set cookies as part of this. This data is not linked to your cricket analysis sessions or joint coordinates. You can block it with your browser's privacy settings or an ad/tracker blocker.
+            This site only loads <strong>Google Analytics</strong> (gtag.js) if you click <strong>Accept</strong> on the analytics banner, to measure aggregate usage such as page views and browser type. Your choice is stored locally in your browser. If you accept, Google may set cookies as part of this. Analytics data is not linked to your cricket analysis sessions or joint coordinates. You can decline on the banner, clear browser data to reset your choice, or block it with an ad/tracker blocker.
           </p>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontStyle: 'italic', color: 'var(--text-primary)', marginTop: '48px', marginBottom: '16px' }}>4. Contact Messages</h2>
           <p style={{ marginBottom: '24px' }}>

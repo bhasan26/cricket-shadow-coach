@@ -155,9 +155,11 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
       <div className="mono-telemetry" style={{
         fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.6,
         padding: '16px', background: 'rgba(8, 14, 27, 0.5)', borderRadius: '16px',
-        borderLeft: `4.5px solid ${scoreColor}`, minHeight: '44px', marginBottom: '18px',
-        border: '1px solid rgba(255,255,255,0.03)',
-        borderLeftColor: scoreColor,
+        minHeight: '44px', marginBottom: '18px',
+        borderTop: '1px solid rgba(255,255,255,0.03)',
+        borderRight: '1px solid rgba(255,255,255,0.03)',
+        borderBottom: '1px solid rgba(255,255,255,0.03)',
+        borderLeft: `4.5px solid ${scoreColor}`,
         boxShadow: 'inset 0 4px 10px rgba(0,0,0,0.5)',
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         fontWeight: 400
