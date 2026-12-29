@@ -4,7 +4,7 @@
 
 🔗 **Live:** https://www.cricketcoach.online
 
-![Cricket Shadow Coach](public/cricket_batting_hero.png)
+![Cricket Shadow Coach](public/cricket_batting_hero.webp)
 
 > The live view overlays a real-time skeleton on your camera feed and streams joint
 > telemetry as you move. (Add a `docs/skeleton-overlay.gif` here to show it in motion.)

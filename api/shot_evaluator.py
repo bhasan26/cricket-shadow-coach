@@ -347,6 +347,23 @@ def _bowling_measurement_window(angle_sequence, arm_key, wrist_y_key, shoulder_y
     return angles, len(window)
 
 
+def _bowling_despike_window(angle_sequence, fallback=5):
+    """
+    Pick an odd median-filter kernel targeting ~100 ms when real frame
+    timestamps are present, so despiking behaves consistently across 15–60 fps.
+    """
+    timestamps = _sequence_timestamps(angle_sequence)
+    if not timestamps or len(timestamps) < 3:
+        return fallback
+    dt_ms = float(np.median(np.diff(timestamps)))
+    if not np.isfinite(dt_ms) or dt_ms <= 0:
+        return fallback
+    size = round(100.0 / dt_ms)
+    if size % 2 == 0:
+        size += 1
+    return max(3, min(7, size))
+
+
 def evaluate_bowling_action(angle_sequence, is_right_handed=None, age_group="adult"):
     """
     Evaluate a bowling action sequence against ICC Rule 11.1 (15° elbow extension).
@@ -424,9 +441,10 @@ def evaluate_bowling_action(angle_sequence, is_right_handed=None, age_group="adu
     # a genuine 25° extension read as 15° and passed as legal. Under-reporting
     # is the dangerous direction here: it clears actions that should be flagged.
     from scipy.ndimage import median_filter
-    if len(delivery_frames) >= 5:
+    filter_size = _bowling_despike_window(angle_sequence)
+    if len(delivery_frames) >= filter_size:
         smoothed = median_filter(
-            np.asarray(delivery_frames, dtype=float), size=5, mode="nearest"
+            np.asarray(delivery_frames, dtype=float), size=filter_size, mode="nearest"
         )
     else:
         smoothed = delivery_frames
@@ -465,8 +483,10 @@ def evaluate_bowling_action(angle_sequence, is_right_handed=None, age_group="adu
             or base["tracking_quality"] < 60):
         confidence = "low"
 
+    # Continuous curve across the 15° guideline — avoids a 25-point cliff
+    # between 15.0° (80) and 15.1° (55) on noisy webcam estimates.
     if is_legal:
-        score = max(80, min(100, round(100 - (elbow_extension * 1.5))))
+        score = max(80, min(100, round(100 - elbow_extension * (20.0 / 15.0))))
         verdict = f"✅ Estimated extension {elbow_extension:.1f}° ({arm_name})"
         feedback = (
             f"{verdict} | Within the ICC Rule 11.1 15° guideline "
@@ -474,7 +494,7 @@ def evaluate_bowling_action(angle_sequence, is_right_handed=None, age_group="adu
             f"Smooth release with good straight-arm discipline."
         )
     else:
-        score = max(10, min(55, round(100 - (elbow_extension - 15.0) * 4.0)))
+        score = max(10, min(80, round(80 - (elbow_extension - 15.0) * 3.0)))
         verdict = f"⚠️ Estimated extension {elbow_extension:.1f}° ({arm_name})"
         feedback = (
             f"{verdict} | Exceeds the ICC Rule 11.1 15° guideline "
@@ -570,11 +590,12 @@ def segment_phases(front_elbow_series):
     }
 
 
-def score_phases(angle_sequence, ideal_seq, is_right_handed=True):
+def score_phases(angle_sequence, ideal_seq, is_right_handed=True, tolerance=None, calibration=0.0):
     """
     Per-phase scores against the matching segment of the reference, so feedback
-    can say WHICH part of the shot was off. Returns {} when either sequence has
-    no recognizable swing (whole-sequence DTW score still applies).
+    can say WHICH part of the shot was off. Uses the same build-calibration
+    offset and tolerance bands as whole-sequence scoring when available.
+    Returns {} when either sequence has no recognizable swing.
     """
     front_key = "left_elbow" if is_right_handed else "right_elbow"
     timestamps = _sequence_timestamps(angle_sequence)
@@ -587,10 +608,19 @@ def score_phases(angle_sequence, ideal_seq, is_right_handed=True):
         return {}
 
     user_channels = {
-        k: resample_channel([f.get(k) for f in angle_sequence], RESAMPLE_LEN, timestamps) for k in DTW_KEYS
+        k: [
+            float(np.clip(v - calibration, 0, 180))
+            for v in resample_channel([f.get(k) for f in angle_sequence], RESAMPLE_LEN, timestamps)
+        ]
+        for k in DTW_KEYS
     }
     ideal_channels = {
         k: resample_channel([f.get(k, 0) for f in ideal_seq], RESAMPLE_LEN) for k in DTW_KEYS
+    }
+    tol_channels = {
+        k: resample_channel(tolerance[k], RESAMPLE_LEN)
+        for k in DTW_KEYS
+        if tolerance and tolerance.get(k)
     }
 
     phase_scores = {}
@@ -601,9 +631,13 @@ def score_phases(angle_sequence, ideal_seq, is_right_handed=True):
             continue
         scores = []
         for key in DTW_KEYS:
-            _, s = calculate_dtw_distance(
-                user_channels[key][u0: u1 + 1], ideal_channels[key][i0: i1 + 1]
-            )
+            u_seg = user_channels[key][u0: u1 + 1]
+            i_seg = ideal_channels[key][i0: i1 + 1]
+            if key in tol_channels:
+                t_seg = tol_channels[key][i0: i1 + 1]
+                s = tolerance_score(u_seg, i_seg, t_seg)
+            else:
+                _, s = calculate_dtw_distance(u_seg, i_seg)
             scores.append(s)
         if scores:
             phase_scores[f"{phase}_phase"] = float(np.mean(scores))
@@ -784,7 +818,10 @@ def calculate_sequence_score(angle_sequence, shot_type="cover_drive", is_right_h
     raw_score = total_score / len(DTW_KEYS)
 
     # ── PHASE-AWARE SCORES (which part of the shot was off) ────────
-    angle_scores.update(score_phases(angle_sequence, ideal_seq, is_right_handed))
+    angle_scores.update(
+        score_phases(angle_sequence, ideal_seq, is_right_handed,
+                     tolerance=tolerance, calibration=calibration)
+    )
 
     # ── DID THEY PLAY THE SHOT THEY SELECTED? ──────────────────────
     match = identify_shot(angle_sequence, is_right_handed)
@@ -840,9 +877,17 @@ def calculate_sequence_score(angle_sequence, shot_type="cover_drive", is_right_h
             f"⚠️ Low tracking quality ({quality:.0f}%). Stand fully in frame with good lighting."
         )
 
-    final_angles = angle_sequence[-1]
+    # Compare contact-position ideals against the segmented impact frame rather
+    # than the final follow-through frame, respecting batting handedness.
+    front_elbow_key = "left_elbow" if is_right_handed else "right_elbow"
+    phases = segment_phases(user_channels[front_elbow_key])
+    if phases and "impact" in phases:
+        impact_idx = (phases["impact"][0] + phases["impact"][1]) // 2
+        feedback_frame = {key: user_channels[key][impact_idx] for key in DTW_KEYS}
+    else:
+        feedback_frame = angle_sequence[-1]
     for key in DTW_KEYS:
-        fb = get_feedback_for_angle(key, final_angles.get(key))
+        fb = get_feedback_for_angle(key, feedback_frame.get(key), is_right_handed=is_right_handed)
         if fb:
             feedback_list.append(fb)
 

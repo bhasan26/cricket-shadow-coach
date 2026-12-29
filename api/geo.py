@@ -525,13 +525,15 @@ def get_angle_threshold(angle_name):
     return ANGLE_THRESHOLDS.get(angle_name, {})
 
 
-def get_feedback_for_angle(angle_name, user_value):
+def get_feedback_for_angle(angle_name, user_value, is_right_handed=True):
     """
     Generate feedback based on how far user's angle deviates from ideal.
     
     Args:
         angle_name: Name of the angle
         user_value: User's measured angle value
+        is_right_handed: When False, left/right limbs swap front/back roles
+            so left-handed batters receive anatomically accurate wording.
     
     Returns:
         String: Feedback message (empty string if within acceptable range)
@@ -539,7 +541,16 @@ def get_feedback_for_angle(angle_name, user_value):
     if user_value is None:
         return ""
 
-    threshold = get_angle_threshold(angle_name)
+    threshold_key = angle_name
+    if not is_right_handed:
+        threshold_key = {
+            "left_elbow": "right_elbow",
+            "right_elbow": "left_elbow",
+            "left_knee": "right_knee",
+            "right_knee": "left_knee",
+        }.get(angle_name, angle_name)
+
+    threshold = get_angle_threshold(threshold_key)
     if not threshold:
         return ""
 
@@ -581,29 +592,3 @@ def get_phase_feedback(phase_scores):
         return POSITION_FEEDBACK.get("setup", "")
     worst = min(scored, key=scored.get)
     return POSITION_FEEDBACK.get(PHASE_FEEDBACK_KEYS[worst], "")
-
-
-def get_position_feedback(frame_index):
-    """
-    Get position-based feedback for a specific frame in the shot sequence.
-
-    DEPRECATED for sequence scoring — ``get_phase_feedback`` supersedes it.
-    Callers were passing a frame COUNT here, which always exceeded every
-    threshold and so always returned the follow-through tip.
-
-    Args:
-        frame_index: Frame number in the shot sequence
-
-    Returns:
-        String: Position-specific feedback
-    """
-    if frame_index < 1:
-        return POSITION_FEEDBACK.get("setup", "")
-    elif frame_index < 3:
-        return POSITION_FEEDBACK.get("backswing", "")
-    elif frame_index < 6:
-        return POSITION_FEEDBACK.get("downswing", "")
-    elif frame_index < 9:
-        return POSITION_FEEDBACK.get("contact", "")
-    else:
-        return POSITION_FEEDBACK.get("follow_through", "")

@@ -21,28 +21,28 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
       summary: "A simple place to start practicing stance and full batting movements.",
       detail: "Choose a stroke, keep your full body in view, and practice at your own pace. See a skeleton overlay and movement feedback after each attempt. Start with the defensive block and build from there.",
       tags: ["DEFENSIVE BLOCK", "BASIC STANCE", "CAMERA SETUP", "SHADOW PRACTICE"],
-      image: "/rising_star_avatar.png"
+      image: "/rising_star_avatar.webp"
     },
     {
       title: "FOR AMATEURS",
       summary: "Refine your technique and build consistency for weekend matches and club leagues.",
       detail: "Practice five batting strokes and compare repeat attempts. Your recent scores and consistency are saved in this browser, so you can follow your practice over time.",
       tags: ["CONSISTENCY", "FIVE BATTING DRILLS", "LOCAL HISTORY", "REPEAT PRACTICE"],
-      image: "/rohit_sharma_pull_hero.png"
+      image: "/rohit_sharma_pull_hero.webp"
     },
     {
       title: "FOR PROFESSIONALS",
       summary: "An extra view of your practice to discuss with your coach.",
       detail: "Review estimated joint movement and compare videos side by side. Camera-based estimates depend on framing and tracking quality; use them alongside a coach's judgment.",
       tags: ["MOVEMENT REVIEW", "JOINT ESTIMATES", "VIDEO COMPARISON", "COACH DISCUSSION"],
-      image: "/babar_azam_coverdrive_hero.png"
+      image: "/babar_azam_coverdrive_hero.webp"
     },
     {
       title: "FOR COACHES",
       summary: "Use video comparison and movement estimates to support coaching conversations.",
       detail: "Load a player's video and a reference clip for side-by-side review, adjustable playback, and A/B looping. The beta focuses on individual practice; history stays in the current browser.",
       tags: ["VIDEO REVIEW", "SIDE-BY-SIDE", "SLOW PLAYBACK", "A/B LOOPING"],
-      image: "/cricket_coach_avatar.png"
+      image: "/cricket_coach_avatar.webp"
     }
   ];
 
@@ -154,7 +154,7 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
       {/* ── Hero Section ── */}
       <section className="courto-hero">
         <div className="hero-bg">
-          <img fetchPriority="high" decoding="async" src="/hero_cricket_bat.jpg" alt="Cricket bat and ball, symbolizing AI-powered batting and bowling technique analysis" className="hero-img" />
+          <img fetchPriority="high" decoding="async" src="/hero_cricket_bat.webp" alt="Cricket bat and ball, symbolizing AI-powered batting and bowling technique analysis" className="hero-img" />
           <div className="hero-overlay"></div>
           <div className="hero-orb orb-1"></div>
           <div className="hero-orb orb-2"></div>
@@ -206,7 +206,7 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
       <section id="how-it-works" className="feature-block-section">
         <div className="feature-block">
           <div className="feature-block-img reveal">
-            <img loading="lazy" decoding="async" src="/cricket_batting_hero.png" alt="AI skeletal landmark tracking overlay on a cricket batter's stroke" />
+            <img loading="lazy" decoding="async" src="/cricket_batting_hero.webp" alt="AI skeletal landmark tracking overlay on a cricket batter's stroke" />
             <div className="feature-glass-tag">
               <span className="dot"></span> REAL-TIME TRACKING
             </div>
@@ -239,7 +239,7 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
         <div className="styles-grid">
           {/* Card 1 */}
           <div className="style-card tilt-3d reveal">
-            <img loading="lazy" decoding="async" src="/kagiso_rabada_fastballer.png" alt="Fast bowler mid-delivery, analyzed for ICC-legal arm extension" className="style-card-bg" />
+            <img loading="lazy" decoding="async" src="/kagiso_rabada_fastballer.webp" alt="Fast bowler mid-delivery, analyzed for ICC-legal arm extension" className="style-card-bg" />
             <div className="style-card-overlay">
               <div className="style-card-tag">BOWLING</div>
               <h3 className="style-card-title">FAST BOWLING</h3>
@@ -249,7 +249,7 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
           </div>
           {/* Card 2 */}
           <div className="style-card tilt-3d reveal reveal-delay-1">
-            <img loading="lazy" decoding="async" src="/shane_warne_hero.png" alt="Spin bowling practice illustration" className="style-card-bg" />
+            <img loading="lazy" decoding="async" src="/shane_warne_hero.webp" alt="Spin bowling practice illustration" className="style-card-bg" />
             <div className="style-card-overlay">
               <div className="style-card-tag">BOWLING</div>
               <h3 className="style-card-title">SPIN BOWLING</h3>
@@ -259,7 +259,7 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
           </div>
           {/* Card 3 */}
           <div className="style-card tilt-3d reveal reveal-delay-2">
-            <img loading="lazy" decoding="async" src="/babar_azam_coverdrive_hero.png" alt="Batter practicing a cover drive" className="style-card-bg" />
+            <img loading="lazy" decoding="async" src="/babar_azam_coverdrive_hero.webp" alt="Batter practicing a cover drive" className="style-card-bg" />
             <div className="style-card-overlay">
               <div className="style-card-tag">BATTING</div>
               <h3 className="style-card-title">COVER DRIVE</h3>
@@ -269,7 +269,7 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
           </div>
           {/* Card 4 */}
           <div className="style-card tilt-3d reveal reveal-delay-3">
-            <img loading="lazy" decoding="async" src="/rohit_sharma_pull_hero.png" alt="Batter practicing a pull shot" className="style-card-bg" />
+            <img loading="lazy" decoding="async" src="/rohit_sharma_pull_hero.webp" alt="Batter practicing a pull shot" className="style-card-bg" />
             <div className="style-card-overlay">
               <div className="style-card-tag">BATTING</div>
               <h3 className="style-card-title">PULL SHOT</h3>
@@ -292,7 +292,7 @@ function LandingPage({ onStartAnalysis, onNavigate }) {
           </button>
         </div>
         <div className="solid-info-visual">
-          <img loading="lazy" decoding="async" src="/cricket_bowler_hero.png" alt="Illustration of a cricket bowling movement overlay" />
+          <img loading="lazy" decoding="async" src="/cricket_bowler_hero.webp" alt="Illustration of a cricket bowling movement overlay" />
           <div className="bio-glass-card top-right">
             <span className="bio-label">MOVEMENT REVIEW</span>
             <span className="bio-val">PRACTICE</span>

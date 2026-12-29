@@ -5,6 +5,7 @@ import LandingPage from './LandingPage';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import AppFooter from './components/AppFooter';
+import AnalyticsConsent from './components/AnalyticsConsent';
 import './App.css';
 
 // Lazy load the heavy canvas/AI modules so they don't bloat the initial landing bundle
@@ -79,6 +80,7 @@ function App() {
         <Route path="/contact" element={<LegalRoute Component={ContactUs} />} />
         <Route path="*" element={<LandingRoute />} />
       </Routes>
+      <AnalyticsConsent />
       <SpeedInsights />
     </>
   );

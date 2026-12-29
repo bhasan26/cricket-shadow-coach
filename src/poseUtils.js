@@ -7,6 +7,9 @@
 
 let poseInstance = null;
 let loadPromise = null;
+let resultsBoundPose = null;
+let activeResultsOwner = null;
+let activeResultsHandler = null;
 const MODEL_LOAD_TIMEOUT_MS = 20_000;
 
 /**
@@ -115,16 +118,24 @@ export function createPoseDetector(videoElement, onPoseLandmarks, { onError = ()
   let initialized = false;
   let destroyed = false;
   let consecutiveErrors = 0;
+  const ownerToken = Symbol('pose-detector');
 
   const init = async () => {
     pose = await initPose();
     if (destroyed) return;
-    pose.onResults((results) => {
+    if (resultsBoundPose !== pose) {
+      resultsBoundPose = pose;
+      pose.onResults((results) => {
+        if (activeResultsHandler) activeResultsHandler(results);
+      });
+    }
+    activeResultsOwner = ownerToken;
+    activeResultsHandler = (results) => {
       // Screen landmarks drive drawing; world landmarks supply metric geometry.
       if (!stopped && !destroyed) {
         onPoseLandmarks(results.poseLandmarks || null, results.poseWorldLandmarks || null);
       }
-    });
+    };
     initialized = true;
   };
 
@@ -147,6 +158,11 @@ export function createPoseDetector(videoElement, onPoseLandmarks, { onError = ()
           if (poseInstance === pose) {
             poseInstance = null;
             loadPromise = null;
+            resultsBoundPose = null;
+            if (activeResultsOwner === ownerToken) {
+              activeResultsOwner = null;
+              activeResultsHandler = null;
+            }
           }
           try { Promise.resolve(pose.close()).catch(() => {}); } catch { /* broken runtime */ }
           onError(error);
@@ -181,6 +197,11 @@ export function createPoseDetector(videoElement, onPoseLandmarks, { onError = ()
   const destroy = () => {
     destroyed = true;
     stop();
+    // Only clear the shared results dispatcher if this detector still owns it.
+    if (activeResultsOwner === ownerToken) {
+      activeResultsOwner = null;
+      activeResultsHandler = null;
+    }
     // Don't close the pose instance since it's shared
   };
 

@@ -221,7 +221,22 @@ const GHOST_POSES = {
   }
 };
 
-export function drawSkeleton(ctx, poseLandmarks, ghostType = null, trails = []) {
+const MIRROR_PAIRS = [[11, 12], [13, 14], [15, 16], [23, 24], [25, 26], [27, 28]];
+
+function mirrorGhostPose(pose) {
+  const mirrored = {};
+  for (const [key, pt] of Object.entries(pose)) {
+    mirrored[key] = { x: 1 - pt.x, y: pt.y };
+  }
+  for (const [a, b] of MIRROR_PAIRS) {
+    if (mirrored[a] && mirrored[b]) {
+      [mirrored[a], mirrored[b]] = [mirrored[b], mirrored[a]];
+    }
+  }
+  return mirrored;
+}
+
+export function drawSkeleton(ctx, poseLandmarks, ghostType = null, trails = [], isRightHanded = true) {
   if (!ctx) return;
 
   const { canvas } = ctx;
@@ -262,8 +277,10 @@ export function drawSkeleton(ctx, poseLandmarks, ghostType = null, trails = []) 
 
   // 1. Draw Footprint Blueprints at the bottom of the canvas
   if (ghostType) {
-    const targetLeftFoot = { x: 0.58 * width, y: 0.94 * height };
-    const targetRightFoot = { x: 0.42 * width, y: 0.92 * height };
+    const targetLeftX = isRightHanded ? 0.58 : 0.42;
+    const targetRightX = isRightHanded ? 0.42 : 0.58;
+    const targetLeftFoot = { x: targetLeftX * width, y: 0.94 * height };
+    const targetRightFoot = { x: targetRightX * width, y: 0.92 * height };
     
     let leftAligned = false;
     let rightAligned = false;
@@ -273,22 +290,22 @@ export function drawSkeleton(ctx, poseLandmarks, ghostType = null, trails = []) 
       const rightAnkle = poseLandmarks[28];
       
       // Check if player's live ankles align with blueprints (threshold 0.07 fraction)
-      if (leftAnkle && Math.abs(leftAnkle.x - 0.58) < 0.07 && Math.abs(leftAnkle.y - 0.94) < 0.07) {
+      if (leftAnkle && Math.abs(leftAnkle.x - targetLeftX) < 0.07 && Math.abs(leftAnkle.y - 0.94) < 0.07) {
         leftAligned = true;
       }
-      if (rightAnkle && Math.abs(rightAnkle.x - 0.42) < 0.07 && Math.abs(rightAnkle.y - 0.92) < 0.07) {
+      if (rightAnkle && Math.abs(rightAnkle.x - targetRightX) < 0.07 && Math.abs(rightAnkle.y - 0.92) < 0.07) {
         rightAligned = true;
       }
     }
     
     // Draw vector soles (18px wide, 35px high)
-    drawFootprint(ctx, targetLeftFoot.x, targetLeftFoot.y, 18, 36, false, leftAligned);
-    drawFootprint(ctx, targetRightFoot.x, targetRightFoot.y, 18, 36, true, rightAligned);
+    drawFootprint(ctx, targetLeftFoot.x, targetLeftFoot.y, 18, 36, !isRightHanded, leftAligned);
+    drawFootprint(ctx, targetRightFoot.x, targetRightFoot.y, 18, 36, isRightHanded, rightAligned);
   }
 
   // 2. Draw Ghost Silhouette if enabled
   if (ghostType && GHOST_POSES[ghostType]) {
-    const ghost = GHOST_POSES[ghostType];
+    const ghost = isRightHanded ? GHOST_POSES[ghostType] : mirrorGhostPose(GHOST_POSES[ghostType]);
     const ghostSegments = [
       [11, 13], [13, 15], [12, 14], [14, 16],
       [23, 25], [25, 27], [24, 26], [26, 28],

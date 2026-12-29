@@ -131,14 +131,31 @@ def contact_availability():
     return {"available": mail_settings() is not None}
 
 
+def _client_key(request: Request) -> str:
+    """
+    Resolve the client IP for rate limiting.
+
+    By default only ``request.client.host`` is trusted so callers cannot spoof
+    forwarded headers. Deployments behind a trusted reverse proxy (Vercel,
+    Render, Fly, Cloudflare) may opt in via ``TRUST_PROXY_IP_HEADER`` (for
+    example ``x-vercel-forwarded-for`` or ``cf-connecting-ip``).
+    """
+    header_name = os.environ.get("TRUST_PROXY_IP_HEADER", "").strip().lower()
+    if header_name:
+        raw = request.headers.get(header_name, "").strip()
+        if raw:
+            # For comma-separated chains (e.g. x-forwarded-for), use the first hop.
+            return raw.split(",", 1)[0].strip() or "unknown"
+    return request.client.host if request.client else "unknown"
+
+
 def submit_contact(payload: ContactPayload, request: Request):
     if payload.website:
         raise HTTPException(status_code=400, detail="Your message could not be accepted. Please try again.")
     settings = mail_settings()
     if settings is None:
         raise HTTPException(status_code=503, detail="Message delivery is temporarily unavailable. Please try again later.")
-    # Do not trust arbitrary forwarded-IP headers supplied by callers.
-    client = request.client.host if request.client else "unknown"
+    client = _client_key(request)
     if not limiter.allow(client):
         raise HTTPException(status_code=429, detail="Too many messages. Please wait ten minutes before trying again.", headers={"Retry-After": "600"})
     try:

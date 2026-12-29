@@ -99,6 +99,12 @@ def test_unknown_shot_type_is_rejected():
     assert client.post("/api/analyze-shot", json=payload).status_code == 422
 
 
+def test_ideal_model_rejects_unknown_shot_type():
+    assert client.get("/api/ideal-model", params={"shot_type": "made_up_shot"}).status_code == 422
+    assert client.get("/api/ideal-model", params={"shot_type": "bowling_action"}).status_code == 422
+    assert client.get("/api/ideal-model", params={"shot_type": "cover_drive"}).status_code == 200
+
+
 def test_batch_analysis_is_bounded():
     payload = [{"poseLandmarks": _frame()}] * 601
     assert client.post("/api/batch-analyze", json=payload).status_code == 422
@@ -119,3 +125,16 @@ def test_track_ball_disabled_returns_501(monkeypatch):
     monkeypatch.setattr(index, "ENABLE_BALL_TRACKING", False)
     files = {"video": ("x.mp4", b"0" * 10, "video/mp4")}
     assert client.post("/api/track-ball", files=files).status_code == 501
+
+
+def test_cors_blocks_unrelated_vercel_apps_and_disables_credentials():
+    evil = client.get("/api/health", headers={"Origin": "https://evil.vercel.app"})
+    assert "access-control-allow-origin" not in evil.headers
+    assert evil.headers.get("access-control-allow-credentials") != "true"
+
+    preview = client.get(
+        "/api/health",
+        headers={"Origin": "https://cricket-shadow-coach-abc123.vercel.app"},
+    )
+    assert preview.headers.get("access-control-allow-origin") == "https://cricket-shadow-coach-abc123.vercel.app"
+    assert preview.headers.get("access-control-allow-credentials") != "true"

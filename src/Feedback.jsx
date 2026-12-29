@@ -29,6 +29,13 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
 
   const hasDetails = analysisResult && analysisResult.angle_scores && Object.keys(analysisResult.angle_scores).length > 0;
   const isBowling = analysisResult && analysisResult.shot_type === 'bowling_action';
+  const isLegalBowling = Boolean(analysisResult?.is_good_shot);
+  const jointEntries = hasDetails && !isBowling
+    ? Object.entries(analysisResult.angle_scores).filter(([key]) => !key.endsWith('_phase'))
+    : [];
+  const phaseEntries = hasDetails && !isBowling
+    ? Object.entries(analysisResult.angle_scores).filter(([key]) => key.endsWith('_phase'))
+    : [];
   const [shareLabel, setShareLabel] = useState('Share');
 
   const handleShare = async () => {
@@ -54,10 +61,17 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
       .replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
-  // Calculate history aggregates
+  // Calculate history aggregates separately for batting and bowling so
+  // bowling legality checks don't pollute batting technique averages.
   const totalDrills = history.length;
-  const avgScore = totalDrills > 0 ? Math.round(history.reduce((acc, h) => acc + h.score, 0) / totalDrills) : 0;
-  const complianceRate = totalDrills > 0 ? Math.round((history.filter(h => h.isLegal || h.score >= 70).length / totalDrills) * 100) : 0;
+  const battingHistory = history.filter((h) => h.key !== 'bowling_action');
+  const bowlingHistory = history.filter((h) => h.key === 'bowling_action');
+  const avgBattingScore = battingHistory.length > 0
+    ? Math.round(battingHistory.reduce((acc, h) => acc + h.score, 0) / battingHistory.length)
+    : null;
+  const bowlingLegalRate = bowlingHistory.length > 0
+    ? Math.round((bowlingHistory.filter((h) => h.isLegal).length / bowlingHistory.length) * 100)
+    : null;
   // Repeatability of the drill just performed — null until enough reps of it.
   const consistency = repConsistency(history, analysisResult?.shot_type || history[0]?.key);
 
@@ -228,7 +242,7 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
               <div className="mono-telemetry" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', paddingBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
                   <span style={{ color: '#64748b' }}>Elbow Extension:</span>
-                  <span style={{ fontWeight: 900, color: scorePercentage >= 80 ? '#00f5a0' : '#ff3366', fontSize: '0.98rem' }}>
+                  <span style={{ fontWeight: 900, color: isLegalBowling ? '#00f5a0' : '#ff3366', fontSize: '0.98rem' }}>
                     {analysisResult.angle_scores.bowling_arm_extension?.toFixed(1)}°
                   </span>
                 </div>
@@ -255,37 +269,65 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
               
               <div style={{
                 marginTop: '16px', padding: '12px', borderRadius: '12px',
-                background: scorePercentage >= 80 ? 'rgba(0, 245, 160, 0.08)' : 'rgba(255, 51, 102, 0.08)',
-                border: scorePercentage >= 80 ? '1px solid rgba(0, 245, 160, 0.2)' : '1px solid rgba(255, 51, 102, 0.2)',
+                background: isLegalBowling ? 'rgba(0, 245, 160, 0.08)' : 'rgba(255, 51, 102, 0.08)',
+                border: isLegalBowling ? '1px solid rgba(0, 245, 160, 0.2)' : '1px solid rgba(255, 51, 102, 0.2)',
                 textAlign: 'center', fontSize: '0.78rem', fontWeight: 900,
-                color: scorePercentage >= 80 ? '#00f5a0' : '#ff3366', letterSpacing: '1.2px', textTransform: 'uppercase',
-                boxShadow: scorePercentage >= 80 ? '0 0 15px rgba(0,245,160,0.08)' : '0 0 15px rgba(255,51,102,0.08)'
+                color: isLegalBowling ? '#00f5a0' : '#ff3366', letterSpacing: '1.2px', textTransform: 'uppercase',
+                boxShadow: isLegalBowling ? '0 0 15px rgba(0,245,160,0.08)' : '0 0 15px rgba(255,51,102,0.08)'
               }}>
-                {scorePercentage >= 80 ? '✓ WITHIN 15° GUIDELINE (INDICATIVE)' : '✗ EXCEEDS 15° GUIDELINE (INDICATIVE)'}
+                {isLegalBowling ? '✓ WITHIN 15° GUIDELINE (INDICATIVE)' : '✗ EXCEEDS 15° GUIDELINE (INDICATIVE)'}
               </div>
             </div>
           ) : (
             <div>
-              <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', color: '#cbd5e1', marginBottom: '14px', fontWeight: 800 }}>
-                Joint Movement Match
-              </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {Object.entries(analysisResult.angle_scores).map(([joint, val]) => {
-                  const jointScore = Math.round(val);
-                  const jointColor = getScoreColor(jointScore);
-                  return (
-                    <div key={joint} style={{ fontSize: '0.82rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ color: '#cbd5e1', fontWeight: 500 }}>{formatJointName(joint)}</span>
-                        <span className="mono-telemetry" style={{ color: jointColor, fontWeight: 800 }}>{jointScore}%</span>
-                      </div>
-                      <div style={{ height: '5px', borderRadius: '3px', background: 'rgba(255,255,255,0.02)', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${jointScore}%`, backgroundColor: jointColor, borderRadius: '3px', boxShadow: `0 0 8px ${jointColor}30` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              {jointEntries.length > 0 && (
+                <>
+                  <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', color: '#cbd5e1', marginBottom: '14px', fontWeight: 800 }}>
+                    Joint Movement Match
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {jointEntries.map(([joint, val]) => {
+                      const jointScore = Math.round(val);
+                      const jointColor = getScoreColor(jointScore);
+                      return (
+                        <div key={joint} style={{ fontSize: '0.82rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                            <span style={{ color: '#cbd5e1', fontWeight: 500 }}>{formatJointName(joint)}</span>
+                            <span className="mono-telemetry" style={{ color: jointColor, fontWeight: 800 }}>{jointScore}%</span>
+                          </div>
+                          <div style={{ height: '5px', borderRadius: '3px', background: 'rgba(255,255,255,0.02)', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${jointScore}%`, backgroundColor: jointColor, borderRadius: '3px', boxShadow: `0 0 8px ${jointColor}30` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {phaseEntries.length > 0 && (
+                <div style={{ marginTop: jointEntries.length > 0 ? '18px' : 0 }}>
+                  <h4 style={{ fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', color: '#cbd5e1', marginBottom: '14px', fontWeight: 800 }}>
+                    Swing Phase Match
+                  </h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {phaseEntries.map(([phase, val]) => {
+                      const phaseScore = Math.round(val);
+                      const phaseColor = getScoreColor(phaseScore);
+                      return (
+                        <div key={phase} style={{ fontSize: '0.82rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                            <span style={{ color: '#cbd5e1', fontWeight: 500 }}>{formatJointName(phase.replace(/_phase$/, ''))}</span>
+                            <span className="mono-telemetry" style={{ color: phaseColor, fontWeight: 800 }}>{phaseScore}%</span>
+                          </div>
+                          <div style={{ height: '5px', borderRadius: '3px', background: 'rgba(255,255,255,0.02)', overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${phaseScore}%`, backgroundColor: phaseColor, borderRadius: '3px', boxShadow: `0 0 8px ${phaseColor}30` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -319,12 +361,12 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
                   <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px', letterSpacing: '0.5px' }}>Drills</div>
                 </div>
                 <div style={{ background: 'rgba(15, 23, 42, 0.35)', padding: '10px 8px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.02)' }}>
-                  <div className="mono-telemetry" style={{ fontSize: '1.3rem', fontWeight: 900, color: '#00f5a0' }}>{avgScore}%</div>
-                  <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px', letterSpacing: '0.5px' }}>Avg Rating</div>
+                  <div className="mono-telemetry" style={{ fontSize: '1.3rem', fontWeight: 900, color: '#00f5a0' }}>{avgBattingScore == null ? '—' : `${avgBattingScore}%`}</div>
+                  <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px', letterSpacing: '0.5px' }}>Bat Avg ({battingHistory.length})</div>
                 </div>
                 <div style={{ background: 'rgba(15, 23, 42, 0.35)', padding: '10px 8px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.02)' }}>
-                  <div className="mono-telemetry" style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ff9f0d' }}>{complianceRate}%</div>
-                  <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px', letterSpacing: '0.5px' }}>Compliance</div>
+                  <div className="mono-telemetry" style={{ fontSize: '1.3rem', fontWeight: 900, color: '#ff9f0d' }}>{bowlingLegalRate == null ? '—' : `${bowlingLegalRate}%`}</div>
+                  <div style={{ fontSize: '0.58rem', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', marginTop: '2px', letterSpacing: '0.5px' }}>≤15° ({bowlingHistory.length})</div>
                 </div>
               </div>
 
@@ -355,7 +397,7 @@ function Feedback({ score, message, shotName = '', analysisResult = null, histor
                   const itemColor = getScoreColor(item.score);
                   return (
                     <div 
-                      key={idx} 
+                      key={`${item.timestamp ?? 'legacy'}-${item.key ?? item.name}-${idx}`} 
                       className="glow-hover"
                       style={{ 
                         display: 'flex', 

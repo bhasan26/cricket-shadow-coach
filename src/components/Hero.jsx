@@ -9,7 +9,7 @@ export default function Hero({ description = 'Stand in front of your camera and 
       {/* Stadium backdrop */}
       <div style={{
         position: 'absolute', inset: 0,
-        backgroundImage: 'url(/stadium-bg.png)', backgroundSize: 'cover',
+        backgroundImage: 'url(/stadium-bg.webp)', backgroundSize: 'cover',
         backgroundPosition: 'center 43%', backgroundRepeat: 'no-repeat',
         opacity: 0.18, filter: 'hue-rotate(180deg) contrast(1.25) brightness(0.75)',
       }} />

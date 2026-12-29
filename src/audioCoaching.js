@@ -1,7 +1,20 @@
 // Web Speech Synthesis and Oscillator-based Audio Synthesizers for Hands-free coaching.
 
 let lastSpokenTime = 0;
+let sharedAudioContext = null;
 const SPEECH_THROTTLE_MS = 3500; // Speak at most once every 3.5s to avoid clutter
+
+function getAudioContext() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!sharedAudioContext || sharedAudioContext.state === 'closed') {
+    sharedAudioContext = new AudioContextClass();
+  }
+  if (sharedAudioContext.state === 'suspended') {
+    sharedAudioContext.resume().catch(() => {});
+  }
+  return sharedAudioContext;
+}
 
 /**
  * Speak a coaching prompt using Web Speech API
@@ -41,23 +54,27 @@ export function speakCoachingCue(text, force = false) {
  */
 export function playSynthBeep(frequency, duration = 0.15, type = 'sine') {
   try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    
-    const ctx = new AudioContextClass();
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    
+
     osc.connect(gain);
     gain.connect(ctx.destination);
-    
+
     osc.type = type;
     osc.frequency.value = frequency;
-    
+
     // Smooth volume envelope to prevent clicking
     gain.gain.setValueAtTime(0.2, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    
+
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
+
     osc.start();
     osc.stop(ctx.currentTime + duration);
   } catch {
@@ -99,9 +116,8 @@ export function unlockMobileAudio() {
       const u = new SpeechSynthesisUtterance('');
       window.speechSynthesis.speak(u);
     }
-    // High sub-audible oscillator chime to unlock AudioContext
-    playSynthBeep(22000, 0.01);
-    console.log('Mobile web audio and voice pipelines successfully authorized.');
+    // Resume or initialize the shared AudioContext on first gesture.
+    getAudioContext();
   } catch {
     // Silently ignore unlock errors
   }

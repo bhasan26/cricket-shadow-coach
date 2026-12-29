@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, FiniteFloat, field_validator, model_validator
+from starlette.concurrency import run_in_threadpool
 
 # Add current directory to path so Vercel can find local modules
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +37,13 @@ app = FastAPI(
 )
 
 # Configure CORS — allow local dev + production domains (Vercel + custom domain).
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "").split(",") if os.environ.get("ALLOWED_ORIGINS") else []
+# Never pair allow_credentials=True with a wildcard *.vercel.app regex; this
+# API does not use cookies or credentialed browser auth.
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 ALLOWED_ORIGINS += [
     "http://localhost:3000",
     "http://localhost:5173",
@@ -45,12 +52,19 @@ ALLOWED_ORIGINS += [
     "https://www.cricketcoach.online",
     "https://cricketcoach.online",
 ]
+ALLOWED_ORIGIN_REGEX = (
+    os.environ.get(
+        "ALLOWED_ORIGIN_REGEX",
+        r"https://cricket-shadow-coach(?:-[a-z0-9-]+)?\.vercel\.app",
+    ).strip()
+    or None
+)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"https://.*\.vercel\.app",
-    allow_credentials=True,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -92,12 +106,18 @@ class FramePayload(BaseModel):
         return _validate_frame(v)
 
 
+BattingShotType = Literal[
+    "cover_drive", "straight_drive", "pull_shot", "defensive_block", "flick_shot",
+]
+ShotType = Literal[
+    "cover_drive", "straight_drive", "pull_shot", "defensive_block",
+    "flick_shot", "bowling_action",
+]
+
+
 class ShotSequencePayload(BaseModel):
     shot_sequence: list[list[Landmark]] = Field(max_length=MAX_SEQUENCE_FRAMES)
-    shot_type: Literal[
-        "cover_drive", "straight_drive", "pull_shot", "defensive_block",
-        "flick_shot", "bowling_action",
-    ] = "cover_drive"
+    shot_type: ShotType = "cover_drive"
     is_right_handed: bool = True
     # Optional MediaPipe world landmarks (metric 3D). When present, backend angles
     # are computed from these instead of the 2D image projection.
@@ -294,9 +314,9 @@ async def track_ball(video: UploadFile = File(...)):  # noqa: B008 — FastAPI d
                     raise HTTPException(status_code=413, detail="Video exceeds 50 MB limit.")
                 buffer.write(chunk)
 
-        from ball_tracker import CricketBiomechanicalAnalyzer
-        analyzer = CricketBiomechanicalAnalyzer()
-        trajectory = analyzer.track_ball_trajectory_pchip(temp_path)
+        from ball_tracker import get_analyzer
+        analyzer = await run_in_threadpool(get_analyzer)
+        trajectory = await run_in_threadpool(analyzer.track_ball_trajectory_pchip, temp_path)
         return {"status": "success", "trajectory": trajectory}
     except HTTPException:
         raise
@@ -309,7 +329,7 @@ async def track_ball(video: UploadFile = File(...)):  # noqa: B008 — FastAPI d
 
 
 @app.get("/api/ideal-model")
-async def get_ideal_model(shot_type: str = "cover_drive"):
+async def get_ideal_model(shot_type: BattingShotType = "cover_drive"):
     """Get the ideal model reference data for a specific shot."""
     try:
         from geo import ANGLE_THRESHOLDS, get_ideal_angle_sequence

@@ -15,6 +15,7 @@ primary_region = "sjc"
   min_machines_running = 0
 
 [[vm]]
-  memory = "256mb"
+  # PyTorch + Ultralytics + OpenCV for /api/track-ball need well over 256mb.
+  memory = "2gb"
   cpu_kind = "shared"
   cpus = 1

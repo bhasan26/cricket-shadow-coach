@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { createPoseDetector } from './poseUtils';
+import useCameraStream from './hooks/useCameraStream';
+import usePoseTracking from './hooks/usePoseTracking';
 import { PoseSmoother } from './filters';
 import { getFramingHint, FRAMING_HINT_HOLD_MS } from './framing';
 import { appendRecordingFrame, MAX_RECORDING_FRAMES, MAX_RECORDING_MS } from './recording';
@@ -46,8 +47,6 @@ function CameraFeed() {
   } = usePracticeSession();
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
-  const streamRef = useRef(null);
-  const poseDetectorRef = useRef(null);
   const frameBufferRef = useRef([]);
   const isRecordingRef = useRef(false);
   const recordingAttemptRef = useRef(null);
@@ -85,9 +84,6 @@ function CameraFeed() {
   const [recordingElapsed, setRecordingElapsed] = useState(0);
   const [currentScore, setCurrentScore] = useState(0);
   const [currentFeedback, setCurrentFeedback] = useState('');
-  const [cameraReady, setCameraReady] = useState(false);
-  const [poseReady, setPoseReady] = useState(false);
-  const [poseError, setPoseError] = useState('');
   const [poseRetryToken, setPoseRetryToken] = useState(0);
   const [apiReady, setApiReady] = useState(false);
 
@@ -134,17 +130,50 @@ function CameraFeed() {
   const bowlingArmRef = useRef(isRightArmBowler);
   // Rear camera by default — users prop the phone up and stand back for a full-body shot.
   const [facingMode, setFacingMode] = useState(practiceSession?.facingMode || 'environment');
-  // Camera permission failed — drives the in-frame denied/retry overlay.
-  const [cameraError, setCameraError] = useState(false);
   // Bumped by the Retry button to re-run the camera effect after a denial.
   const [cameraRetryToken, setCameraRetryToken] = useState(0);
+
+  const { cameraReady, cameraError, streamKey } = useCameraStream(videoRef, facingMode, cameraRetryToken, {
+    onCameraError: () => {
+      setCurrentFeedback('Camera unavailable. Check camera permissions and close other apps using it, then retry.');
+    },
+  });
+
+  const { poseReady, poseError, clearPoseError } = usePoseTracking(videoRef, canvasRef, cameraReady, poseRetryToken, {
+    streamKey,
+    onResults: (lm, wl) => handlePoseLandmarksRef.current(lm, wl),
+    onRuntimeError: () => {
+      autoRecordEnabledRef.current = false;
+      setAutoRecordEnabled(false);
+      autoRecordStateRef.current = 'IDLE';
+      anglesBufferRef.current = [];
+      if (isRecordingRef.current) {
+        // A broken detector cannot finish this stroke. Discard the partial
+        // attempt without submitting a misleading technique score.
+        isRecordingRef.current = false;
+        setIsRecording(false);
+        frameBufferRef.current = [];
+        recordingAttemptRef.current = null;
+        setCanRetryAnalysis(false);
+        setTelemetry(previous => ({ ...previous, bufferedFrameCount: 0 }));
+        setCurrentFeedback('Recording stopped because movement tracking failed. Retry tracking, then record the full stroke again.');
+      }
+    },
+    onReady: () => {
+      setCurrentFeedback(prev =>
+        (!prev || prev.includes('Ready'))
+          ? 'Ready! Calibrate your feet and align into the ghost overlay.'
+          : prev
+      );
+    },
+  });
 
   // Live client-side telemetry — batched into one object and updated at most every
   // ~100ms (see lastUiUpdateRef) so 30–60fps pose frames don't thrash React.
   const [telemetry, setTelemetry] = useState({
-    le: null, re: null, lk: null, rk: null, st: null, frameCount: 0, bufferedFrameCount: 0, fps: 0,
+    le: null, re: null, lk: null, rk: null, st: null, frameCount: 0, bufferedFrameCount: 0, fps: 0, space: '2D',
   });
-  const { le: liveLeftElbow, re: liveRightElbow, lk: liveLeftKnee, rk: liveRightKnee, st: liveSpineTilt, fps: liveFps } = telemetry;
+  const { le: liveLeftElbow, re: liveRightElbow, lk: liveLeftKnee, rk: liveRightKnee, st: liveSpineTilt, fps: liveFps, space: liveSpace } = telemetry;
   const frameCount = telemetry.frameCount;
   const bufferedFrameCount = telemetry.bufferedFrameCount;
 
@@ -460,11 +489,23 @@ function CameraFeed() {
 
     const video = videoRef.current;
     const aspect = video?.videoWidth ? video.videoHeight / video.videoWidth : 1;
+    // Raw 2D angles feed the calibrated auto-record stability buffer.
     const le = calculateAngleJS(landmarks[11], landmarks[13], landmarks[15], aspect);
     const re = calculateAngleJS(landmarks[12], landmarks[14], landmarks[16], aspect);
     const lk = calculateAngleJS(landmarks[23], landmarks[25], landmarks[27], aspect);
     const rk = calculateAngleJS(landmarks[24], landmarks[26], landmarks[28], aspect);
     const st = calculateSpineTiltJS(landmarks, aspect);
+
+    // Prefer smoothed 3D world angles for the displayed HUD gauges so they align
+    // with the backend scorer; carry screen landmark visibility onto the 3D points.
+    const hudSource = smoothedWorld
+      ? smoothedWorld.map((pt, i) => ({ ...pt, visibility: landmarks[i]?.visibility ?? pt.visibility }))
+      : null;
+    const hudLe = hudSource ? calculateAngleJS(hudSource[11], hudSource[13], hudSource[15], 1) : le;
+    const hudRe = hudSource ? calculateAngleJS(hudSource[12], hudSource[14], hudSource[16], 1) : re;
+    const hudLk = hudSource ? calculateAngleJS(hudSource[23], hudSource[25], hudSource[27], 1) : lk;
+    const hudRk = hudSource ? calculateAngleJS(hudSource[24], hudSource[26], hudSource[28], 1) : rk;
+    const hudSt = hudSource ? calculateSpineTiltJS(hudSource, 1) : st;
 
     // Canvas drawing runs every frame (no React involved).
     const canvas = canvasRef.current;
@@ -472,7 +513,8 @@ function CameraFeed() {
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const trails = frameBufferRef.current.slice(-18).map(f => f.landmarks);
-      drawSkeleton(ctx, landmarks, ghostEnabled ? selectedShot : null, trails);
+      const activeRightHanded = selectedShot === 'bowling_action' ? bowlingArmRef.current : isRightHandedRef.current;
+      drawSkeleton(ctx, landmarks, ghostEnabled ? selectedShot : null, trails, activeRightHanded);
 
       for (const idx of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
         const lm = landmarks[idx];
@@ -509,7 +551,8 @@ function CameraFeed() {
       lastUiUpdateRef.current = now;
       lastFrameCountRef.current = frameCountRef.current;
       setTelemetry({
-        le, re, lk, rk, st, fps,
+        le: hudLe, re: hudRe, lk: hudLk, rk: hudRk, st: hudSt, fps,
+        space: hudSource ? '3D' : '2D',
         frameCount: frameCountRef.current,
         bufferedFrameCount: frameBufferRef.current.length,
       });
@@ -681,90 +724,6 @@ function CameraFeed() {
     handlePoseLandmarksRef.current = handlePoseLandmarks;
   });
 
-  useEffect(() => {
-    let mounted = true;
-    const startCamera = async () => {
-      try {
-        setCameraError(false);
-        setCameraReady(false);
-        setPoseReady(false);
-        setPoseError('');
-        // Stop any previous stream before switching cameras.
-        if (streamRef.current) {
-          streamRef.current.getTracks().forEach(t => t.stop());
-          streamRef.current = null;
-        }
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: facingMode } },
-          audio: false,
-        });
-        if (!mounted) { stream.getTracks().forEach(t => t.stop()); return; }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.onloadedmetadata = () => { if (mounted) setCameraReady(true); };
-        }
-      } catch {
-        if (mounted) {
-          setCameraError(true);
-          setCurrentFeedback('Camera unavailable. Check camera permissions and close other apps using it, then retry.');
-        }
-      }
-    };
-    startCamera();
-    return () => { mounted = false; if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop()); };
-  }, [facingMode, cameraRetryToken]);
-
-  useEffect(() => {
-    if (!cameraReady || !videoRef.current) return;
-    let mounted = true;
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    const syncSize = () => { if (canvas && video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; } };
-    syncSize();
-    video.addEventListener('resize', syncSize);
-    // Pass a stable wrapper that dispatches to the latest callback via ref, so the
-    // detector is created exactly once per camera session (not per state change).
-    const detector = createPoseDetector(video, (lm, wl) => handlePoseLandmarksRef.current(lm, wl), {
-      onError: () => {
-        if (!mounted) return;
-        setPoseReady(false);
-        setPoseError('Movement tracking stopped. Retry tracking before recording another attempt.');
-        autoRecordEnabledRef.current = false;
-        setAutoRecordEnabled(false);
-        autoRecordStateRef.current = 'IDLE';
-        anglesBufferRef.current = [];
-        if (isRecordingRef.current) {
-          // A broken detector cannot finish this stroke. Discard the partial
-          // attempt without submitting a misleading technique score.
-          isRecordingRef.current = false;
-          setIsRecording(false);
-          frameBufferRef.current = [];
-          recordingAttemptRef.current = null;
-          setCanRetryAnalysis(false);
-          setTelemetry(previous => ({ ...previous, bufferedFrameCount: 0 }));
-          setCurrentFeedback('Recording stopped because movement tracking failed. Retry tracking, then record the full stroke again.');
-        }
-      },
-    });
-    poseDetectorRef.current = detector;
-    detector.start().then(() => {
-      if (!mounted) return;
-      setPoseReady(true);
-      setPoseError('');
-      setCurrentFeedback(prev =>
-        (!prev || prev.includes('Ready'))
-          ? 'Ready! Calibrate your feet and align into the ghost overlay.'
-          : prev
-      );
-    }).catch(error => {
-      if (!mounted) return;
-      setPoseReady(false);
-      setPoseError(error.message || 'Movement tracking could not load. Please retry.');
-    });
-    return () => { mounted = false; video.removeEventListener('resize', syncSize); detector.destroy(); };
-  }, [cameraReady, poseRetryToken]);
-
   const getGaugeColor = (type, val) => {
     if (val == null) return '#64748b';
     if (type.includes('elbow')) {
@@ -869,7 +828,7 @@ function CameraFeed() {
                 <p>{poseError || 'Loading movement tracking…'}</p>
                 {poseError && (
                   <button type="button" className="btn-primary" onClick={() => {
-                    setPoseError('');
+                    clearPoseError();
                     setPoseRetryToken(t => t + 1);
                   }}>Retry tracking</button>
                 )}
@@ -1076,7 +1035,7 @@ function CameraFeed() {
                 padding: '3px 12px', borderRadius: '20px', textTransform: 'uppercase', letterSpacing: '0.8px',
                 border: '1px solid rgba(0, 245, 160, 0.25)',
                 boxShadow: '0 0 10px rgba(0,245,160,0.1)'
-              }}>{cameraReady ? 'Active Feed' : 'Calibrating'}</span>
+              }}>{cameraReady ? `Active · ${liveSpace}` : 'Calibrating'}</span>
             </h3>
 
             <div className="telemetry-grid">

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { downloadPracticeSummary, isRecordingStage, REPS_PER_SET, summarizeSet } from '../practiceSession';
 import './PracticeSessionPanel.css';
 
@@ -120,4 +121,3 @@ export default function PracticeSessionPanel({ session, storageAvailable, isReco
     </section>
   );
 }
-import { Link } from 'react-router-dom';

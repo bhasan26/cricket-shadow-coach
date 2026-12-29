@@ -271,3 +271,49 @@ def test_gather_extension_is_not_counted():
     )
     assert result["angle_scores"]["bowling_arm_extension"] <= 7.0
     assert result["is_good_shot"] is True
+
+
+def test_bowling_score_is_continuous_across_15_degrees():
+    just_legal = evaluate_bowling_action(synthetic.bowling_action(extension_deg=15.0))
+    just_over = evaluate_bowling_action(synthetic.bowling_action(extension_deg=16.0))
+    assert just_legal["is_good_shot"] is True
+    assert just_over["is_good_shot"] is False
+    assert abs(just_legal["score"] - just_over["score"]) <= 5
+
+
+def test_left_handed_angle_feedback_swaps_front_and_back():
+    from geo import get_feedback_for_angle
+
+    assert "back" in get_feedback_for_angle("left_elbow", 120, is_right_handed=False).lower()
+    assert "front" in get_feedback_for_angle("right_elbow", 120, is_right_handed=False).lower()
+    assert "front" in get_feedback_for_angle("left_elbow", 120, is_right_handed=True).lower()
+    assert "back" in get_feedback_for_angle("right_elbow", 120, is_right_handed=True).lower()
+
+
+def test_score_phases_respects_calibration_and_tolerance():
+    from geo import get_ideal_angle_sequence, get_reference_tolerance
+    from shot_evaluator import score_phases
+
+    ideal = get_ideal_angle_sequence("cover_drive")
+    tolerance = get_reference_tolerance("cover_drive")
+    shifted = [
+        {k: (v + 16.0 if k in ("left_elbow", "right_elbow", "left_knee", "right_knee") else v)
+         for k, v in frame.items()}
+        for frame in ideal
+    ]
+    uncalibrated = score_phases(shifted, ideal, tolerance=tolerance, calibration=0.0)
+    calibrated = score_phases(shifted, ideal, tolerance=tolerance, calibration=8.0)
+    assert calibrated
+    for phase, score in calibrated.items():
+        assert score > uncalibrated[phase]
+
+
+def test_bowling_despike_window_scales_with_timestamps():
+    from shot_evaluator import _bowling_despike_window
+
+    fps_60 = [{"timestamp_ms": i * (1000 / 60)} for i in range(10)]
+    fps_30 = [{"timestamp_ms": i * (1000 / 30)} for i in range(10)]
+    fps_15 = [{"timestamp_ms": i * (1000 / 15)} for i in range(10)]
+    assert _bowling_despike_window(fps_60) >= _bowling_despike_window(fps_30)
+    assert _bowling_despike_window(fps_30) >= _bowling_despike_window(fps_15)
+    assert _bowling_despike_window([{"right_elbow": 150}] * 10) == 5

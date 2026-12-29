@@ -129,7 +129,11 @@ const getSession = () => {
       }
       const session = await ort.InferenceSession.create(MODEL_URL);
       return { ort, session };
-    })();
+    })().catch((error) => {
+      // Allow a retry on the next call after transient load failures.
+      sessionPromise = null;
+      throw error;
+    });
   }
   return sessionPromise;
 };

@@ -103,3 +103,16 @@ def test_submission_limit_prevents_extra_delivery_and_expires(monkeypatch):
     assert deliver.call_count == 5
     now[0] = 601
     assert client.post("/api/contact", json=payload).status_code == 202
+
+
+def test_trusted_proxy_header_separates_clients_only_when_enabled(monkeypatch):
+    deliver = MagicMock()
+    monkeypatch.setattr(contact, "deliver_contact", deliver)
+    monkeypatch.delenv("TRUST_PROXY_IP_HEADER", raising=False)
+    for _ in range(5):
+        assert client.post("/api/contact", json=payload, headers={"X-Real-IP": "1.1.1.1"}).status_code == 202
+    # Spoofed header ignored when opt-in env var is unset.
+    assert client.post("/api/contact", json=payload, headers={"X-Real-IP": "2.2.2.2"}).status_code == 429
+
+    monkeypatch.setenv("TRUST_PROXY_IP_HEADER", "X-Real-IP")
+    assert client.post("/api/contact", json=payload, headers={"X-Real-IP": "2.2.2.2"}).status_code == 202
