@@ -67,6 +67,7 @@ function CameraFeed() {
   const handleStartRef = useRef(() => {});
   const handleStopRef = useRef(() => {});
   const handlePoseLandmarksRef = useRef(() => {});
+  const handleRuntimeErrorRef = useRef(() => {});
 
   // Per-frame counters + throttle guard for React state updates.
   const frameCountRef = useRef(0);
@@ -142,23 +143,7 @@ function CameraFeed() {
   const { poseReady, poseError, clearPoseError } = usePoseTracking(videoRef, canvasRef, cameraReady, poseRetryToken, {
     streamKey,
     onResults: (lm, wl) => handlePoseLandmarksRef.current(lm, wl),
-    onRuntimeError: () => {
-      autoRecordEnabledRef.current = false;
-      setAutoRecordEnabled(false);
-      autoRecordStateRef.current = 'IDLE';
-      anglesBufferRef.current = [];
-      if (isRecordingRef.current) {
-        // A broken detector cannot finish this stroke. Discard the partial
-        // attempt without submitting a misleading technique score.
-        isRecordingRef.current = false;
-        setIsRecording(false);
-        frameBufferRef.current = [];
-        recordingAttemptRef.current = null;
-        setCanRetryAnalysis(false);
-        setTelemetry(previous => ({ ...previous, bufferedFrameCount: 0 }));
-        setCurrentFeedback('Recording stopped because movement tracking failed. Retry tracking, then record the full stroke again.');
-      }
-    },
+    onRuntimeError: () => handleRuntimeErrorRef.current(),
     onReady: () => {
       setCurrentFeedback(prev =>
         (!prev || prev.includes('Ready'))
@@ -722,6 +707,23 @@ function CameraFeed() {
     handleStartRef.current = handleStart;
     handleStopRef.current = handleStop;
     handlePoseLandmarksRef.current = handlePoseLandmarks;
+    handleRuntimeErrorRef.current = () => {
+      autoRecordEnabledRef.current = false;
+      setAutoRecordEnabled(false);
+      autoRecordStateRef.current = 'IDLE';
+      anglesBufferRef.current = [];
+      if (isRecordingRef.current) {
+        // A broken detector cannot finish this stroke. Discard the partial
+        // attempt without submitting a misleading technique score.
+        isRecordingRef.current = false;
+        setIsRecording(false);
+        frameBufferRef.current = [];
+        recordingAttemptRef.current = null;
+        setCanRetryAnalysis(false);
+        setTelemetry(previous => ({ ...previous, bufferedFrameCount: 0 }));
+        setCurrentFeedback('Recording stopped because movement tracking failed. Retry tracking, then record the full stroke again.');
+      }
+    };
   });
 
   const getGaugeColor = (type, val) => {
