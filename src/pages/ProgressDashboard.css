@@ -9,9 +9,9 @@
 .progress-page h2 { font-size: 1.15rem; margin-bottom: 12px; }
 .progress-page p { line-height: 1.65; }
 .progress-page-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-.progress-eyebrow { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #00f5a0; }
+.progress-eyebrow { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #4ade80; }
 .progress-note { font-size: 0.8rem; color: #94a3b8; }
-.progress-card { padding: clamp(18px, 3vw, 28px); background: #0b1320; border: 1px solid #273449; border-radius: 16px; min-width: 0; }
+.progress-card { padding: clamp(18px, 3vw, 24px); background: #121720; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; min-width: 0; }
 .progress-card > p + .progress-button { margin-top: 20px; }
 .progress-empty { max-width: 750px; }
 .progress-button {
@@ -30,33 +30,33 @@
   text-decoration: none;
   cursor: pointer;
 }
-.progress-button.primary { background: #00f5a0; border-color: #00f5a0; color: #0b0f19; }
-.progress-button:focus-visible, .progress-filters select:focus-visible { outline: 3px solid #00f5a0; outline-offset: 4px; }
-.progress-button[aria-pressed="true"] { border-color: #00f5a0; color: #00f5a0; }
+.progress-button.primary { background: #22c55e; border-color: #22c55e; color: #052e16; }
+.progress-button:focus-visible, .progress-filters select:focus-visible { outline: 2px solid #22c55e; outline-offset: 3px; }
+.progress-button[aria-pressed="true"] { border-color: #22c55e; color: #4ade80; }
 .progress-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 20px; }
 .progress-filters label { display: grid; gap: 8px; font-size: 0.85rem; }
-.progress-filters select { min-height: 44px; min-width: 180px; padding: 10px; border-radius: 8px; border: 1px solid #64748b; background: #0b1320; color: #f8fafc; font: inherit; }
+.progress-filters select { min-height: 44px; min-width: 180px; padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); background: #121720; color: #f8fafc; font: inherit; }
 .progress-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .progress-stat-grid dt { font-size: 0.85rem; margin-bottom: 14px; }
 .progress-stat-grid dd { font-size: 2rem; font-weight: 800; }
 .progress-stat-grid small { font-size: 0.9rem; font-weight: 400; }
 .progress-legend { display: flex; gap: 24px; margin-top: 16px; font-size: 0.82rem; }
-.progress-legend span:last-child { color: #00f5a0; }
+.progress-legend span:last-child { color: #4ade80; }
 .progress-chart { display: block; width: 100%; max-width: 900px; margin: 8px auto; }
 .progress-chart text { fill: #cbd5e1; font-size: 12px; font-family: inherit; }
 .progress-grid-line { stroke: #334155; stroke-width: 1; }
 .progress-line { fill: none; stroke-width: 2.5; }
 .progress-line.first { stroke: #cbd5e1; stroke-dasharray: 6 4; }
-.progress-line.second { stroke: #00f5a0; }
-.progress-point.first { fill: #0b1320; stroke: #cbd5e1; stroke-width: 2; }
-.progress-point.second { fill: #00f5a0; }
+.progress-line.second { stroke: #22c55e; }
+.progress-point.first { fill: #121720; stroke: #cbd5e1; stroke-width: 2; }
+.progress-point.second { fill: #22c55e; }
 .progress-table-scroll { overflow-x: auto; }
 .progress-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .progress-table caption { text-align: left; color: #94a3b8; padding-bottom: 14px; font-size: 0.8rem; }
-.progress-table th, .progress-table td { text-align: left; padding: 14px 12px; border-bottom: 1px solid #273449; line-height: 1.6; }
+.progress-table th, .progress-table td { text-align: left; padding: 14px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); line-height: 1.6; }
 .progress-table thead th { color: #f8fafc; white-space: nowrap; }
 .progress-table tbody th { font-weight: 500; }
-.progress-table .selected { background: rgba(0, 245, 160, 0.04); }
+.progress-table .selected { background: rgba(34, 197, 94, 0.06); }
 .progress-table td:last-child { white-space: nowrap; }
 .progress-details { scroll-margin-top: 150px; }
 .progress-focus { font-size: 1.2rem; color: #f8fafc; margin-bottom: 24px; }

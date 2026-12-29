@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { filterPractices, MAX_SAVED_PRACTICES, readCompletedPractices } from '../practiceArchive';
+import { filterPractices, MAX_SAVED_PRACTICES, readCompletedPractices, readFreePracticeHistory } from '../practiceArchive';
 import { downloadPracticeSummary, practiceScoringVersion, summarizeSet } from '../practiceSession';
 import './ProgressDashboard.css';
 
 const score = value => value.toFixed(1);
 const changeText = value => `${value > 0 ? '+' : ''}${value.toFixed(1)}`;
-const cameraName = mode => mode === 'user' ? 'Front camera' : 'Rear camera';
-const handName = session => session.isRightHanded ? 'Right-handed' : 'Left-handed';
+const cameraName = mode => mode === 'user' ? 'Front camera' : mode === 'environment' ? 'Rear camera' : 'Earlier setup';
+const handName = session => session.isRightHanded === true ? 'Right-handed' : session.isRightHanded === false ? 'Left-handed' : 'Earlier setup';
 const methodName = version => version === 'legacy' ? 'Earlier calculations' : version === '2' ? 'Updated calculations' : `Calculation method ${version}`;
 function dateLabel(timestamp) {
   const date = new Date(timestamp);
@@ -48,6 +48,7 @@ function PracticeTrend({ sessions }) {
 
 export default function ProgressDashboard() {
   const [practices, setPractices] = useState(readCompletedPractices);
+  const [freeHistory, setFreeHistory] = useState(readFreePracticeHistory);
   const [hand, setHand] = useState('all');
   const [camera, setCamera] = useState('all');
   const [method, setMethod] = useState('all');
@@ -55,7 +56,10 @@ export default function ProgressDashboard() {
   const detailsRef = useRef(null);
 
   useEffect(() => {
-    const refresh = () => setPractices(readCompletedPractices());
+    const refresh = () => {
+      setPractices(readCompletedPractices());
+      setFreeHistory(readFreePracticeHistory());
+    };
     window.addEventListener('storage', refresh);
     window.addEventListener('focus', refresh);
     return () => {
@@ -64,9 +68,13 @@ export default function ProgressDashboard() {
     };
   }, []);
 
-  const versions = [...new Set(practices.map(practiceScoringVersion))];
+  const versions = [...new Set([...practices.map(practiceScoringVersion), ...freeHistory.map(item => item.scoringVersion)])];
   const filtered = filterPractices(practices, hand, camera)
     .filter(session => method === 'all' || practiceScoringVersion(session) === method);
+  const filteredFree = freeHistory.filter(item =>
+    (hand === 'all' || item.isRightHanded === (hand === 'right'))
+    && (camera === 'all' || item.facingMode === camera)
+    && (method === 'all' || item.scoringVersion === method));
   const mixedMethods = new Set(filtered.map(practiceScoringVersion)).size > 1;
   const selected = filtered.find(session => session.id === selectedId) || filtered[0];
   const latest = filtered[0];
@@ -151,6 +159,39 @@ export default function ProgressDashboard() {
             </>
           )}
         </>
+      )}
+
+      {freeHistory.length > 0 && (
+        <section className="progress-card" aria-labelledby="free-practice-title">
+          <h2 id="free-practice-title">Free practice history</h2>
+          <p className="progress-note">Individual attempts outside guided cover-drive sets. Older entries recorded before setup metadata was added appear under &ldquo;Earlier setup&rdquo;.</p>
+          {!filteredFree.length ? (
+            <p className="progress-note">No free-practice attempts match these filters.</p>
+          ) : (
+            <div className="progress-table-scroll">
+              <table className="progress-table">
+                <caption>Saved free-practice attempts, newest first (latest 200).</caption>
+                <thead><tr><th scope="col">Date</th><th scope="col">Drill</th><th scope="col">Result</th><th scope="col">Tracking</th><th scope="col">Setup</th></tr></thead>
+                <tbody>{filteredFree.slice(0, 50).map(item => (
+                  <tr key={item.id}>
+                    <th scope="row">{item.timestamp ? dateLabel(item.timestamp) : 'Unknown date'}</th>
+                    <td>{item.name}</td>
+                    <td>{item.key === 'bowling_action'
+                      ? (item.isLegal ? 'Within 15° (indicative)' : 'Exceeds 15° (indicative)')
+                      : `${Math.round(item.score)} / 100`}</td>
+                    <td>{item.trackingQuality != null ? `${Math.round(item.trackingQuality)}%` : '—'}</td>
+                    <td>{item.isRightHanded === null && item.facingMode === null
+                      ? 'Earlier setup'
+                      : `${item.key === 'bowling_action'
+                        ? (item.isRightHanded === true ? 'Right arm' : item.isRightHanded === false ? 'Left arm' : 'Earlier setup')
+                        : handName(item)} · ${cameraName(item.facingMode)}`}
+                      <br />{methodName(item.scoringVersion)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

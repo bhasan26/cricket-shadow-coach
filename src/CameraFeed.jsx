@@ -147,7 +147,7 @@ function CameraFeed() {
     onReady: () => {
       setCurrentFeedback(prev =>
         (!prev || prev.includes('Ready'))
-          ? 'Ready! Calibrate your feet and align into the ghost overlay.'
+          ? 'Ready. Line up in the stance guide and play a shot.'
           : prev
       );
     },
@@ -232,6 +232,7 @@ function CameraFeed() {
       ...getPracticeContext(),
       shotType: selectedShot,
       isRightHanded: selectedShot === 'bowling_action' ? bowlingArmRef.current : isRightHandedRef.current,
+      facingMode,
       name: availableShots[selectedShot]?.name || selectedShot,
       emoji: availableShots[selectedShot]?.emoji || '🏏',
       imageWidth: videoRef.current?.videoWidth,
@@ -253,7 +254,7 @@ function CameraFeed() {
     setCurrentScore(0);
     setLastShotName('');
     setMobileTab('camera');
-  }, [selectedShot, availableShots, cameraReady, poseReady, canRecordPractice, getPracticeContext]);
+  }, [selectedShot, availableShots, cameraReady, poseReady, facingMode, canRecordPractice, getPracticeContext]);
 
   const analyzeAttempt = useCallback(async () => {
     const attempt = recordingAttemptRef.current;
@@ -365,6 +366,10 @@ function CameraFeed() {
         emoji: attempt.emoji,
         score: result.score || 0,
         isLegal: result.is_good_shot,
+        scoringVersion: result.scoring_version || 'legacy',
+        isRightHanded: attempt.isRightHanded,
+        facingMode: attempt.facingMode,
+        trackingQuality: result.tracking_quality,
         practiceId: attempt.practiceId,
         practiceStage: attempt.practiceStage,
         timestamp: Date.now()
@@ -1210,7 +1215,7 @@ function CameraFeed() {
                 onClick={() => {
                   unlockMobileAudio();
                   setGhostEnabled(!ghostEnabled);
-                  speakCoachingCue(ghostEnabled ? "Ghost blueprint outline off." : "Ghost blueprint outline on.", true);
+                  speakCoachingCue(ghostEnabled ? "Stance guide off." : "Stance guide on.", true);
                 }}
                 style={{
                   width: '44px', height: '24px', borderRadius: '999px', flexShrink: 0,

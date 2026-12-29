@@ -3,7 +3,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProgressDashboard from '../pages/ProgressDashboard';
-import { PRACTICE_ARCHIVE_KEY } from '../practiceArchive';
+import { PRACTICE_ARCHIVE_KEY, DRILLS_HISTORY_KEY } from '../practiceArchive';
 import { completedPractice } from './practiceFixtures';
 
 beforeEach(() => {
@@ -62,5 +62,25 @@ describe('practice progress dashboard', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Calculation method' }), { target: { value: '2' } });
     expect(screen.getByRole('img', { name: 'Average reference match by practice' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('1 matching practice');
+  });
+
+  it('shows free-practice history separately without double-counting guided reps', () => {
+    localStorage.setItem(DRILLS_HISTORY_KEY, JSON.stringify([
+      {
+        name: 'Pull Shot', key: 'pull_shot', score: 82, isLegal: true,
+        scoringVersion: '2', isRightHanded: false, facingMode: 'user',
+        trackingQuality: 96, timestamp: 1700000000000,
+      },
+      {
+        name: 'Cover Drive', key: 'cover_drive', score: 70, isLegal: true,
+        practiceId: 'guided-1', practiceStage: 'baseline', timestamp: 1700000001000,
+      },
+    ]));
+    openProgress();
+    const section = screen.getByRole('region', { name: 'Free practice history' });
+    expect(within(section).getByText('Pull Shot')).toBeInTheDocument();
+    expect(within(section).getByText('82 / 100')).toBeInTheDocument();
+    expect(within(section).getByText('96%')).toBeInTheDocument();
+    expect(within(section).queryByText('Cover Drive')).not.toBeInTheDocument();
   });
 });
